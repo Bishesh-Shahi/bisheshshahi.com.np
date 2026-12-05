@@ -9,16 +9,18 @@ import { site } from '../../config/site';
         {site.name.split(' ').map((w) => <span>{w}</span>)}
       </h1>
       <p class="lead">
-        I'm a data engineer in Fort Worth, Texas. For six years I've built lakehouse, streaming and AI-ready data
-        platforms for healthcare, insurance and banking, so the data arrives on time, is governed, and can be trusted.
+        Data engineer in Fort Worth, Texas. I&nbsp;build lakehouse, streaming and <span class="nw">AI-ready</span> data platforms for healthcare,
+        insurance and banking.
       </p>
       <div class="ctas">
         <a class="btn btn--primary" href="#projects">See projects</a>
-        <a class="btn" href="/resume">Résumé</a>
+        <a class="cta-quiet" href="/resume">Résumé</a>
       </div>
+      <p class="status">{site.availability}</p>
     </div>
 
-    <figure class="hero-visual" data-hero-visual>
+    <figure class="hero-visual">
+      <div class="hero-media" data-hero-visual>
       <!-- Decide before paint whether the live 3D version may run. Cheap checks only; WebGL is tested on load. -->
       <script is:inline>
         (() => {
@@ -44,6 +46,12 @@ import { site } from '../../config/site';
           decoding="async"
         />
       </picture>
+      <button type="button" class="icon-btn hero-pause" data-hero-pause aria-pressed="false" hidden>
+        <svg class="i-pause" width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="6" y="5" width="4" height="14" rx="1"></rect><rect x="14" y="5" width="4" height="14" rx="1"></rect></svg>
+        <svg class="i-play" width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5.5v13a1 1 0 0 0 1.5.86l10.5-6.5a1 1 0 0 0 0-1.72L9.5 4.64A1 1 0 0 0 8 5.5Z"></path></svg>
+        <span class="visually-hidden">Pause portrait animation</span>
+      </button>
+      </div>
       <figcaption class="hero-caption">
         <span class="visually-hidden">Illustration: data blocks flow from bronze to silver to gold and assemble into a portrait.</span>
         <span class="stages" aria-hidden="true" data-hero-stages>
@@ -55,11 +63,6 @@ import { site } from '../../config/site';
           <span class="checks">✓ dedupe ✓ schema</span>
         </span>
       </figcaption>
-      <button type="button" class="icon-btn hero-pause" data-hero-pause aria-pressed="false" hidden>
-        <svg class="i-pause" width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="6" y="5" width="4" height="14" rx="1"></rect><rect x="14" y="5" width="4" height="14" rx="1"></rect></svg>
-        <svg class="i-play" width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5.5v13a1 1 0 0 0 1.5.86l10.5-6.5a1 1 0 0 0 0-1.72L9.5 4.64A1 1 0 0 0 8 5.5Z"></path></svg>
-        <span class="visually-hidden">Pause portrait animation</span>
-      </button>
     </figure>
   </div>
 </section>
@@ -143,13 +146,25 @@ import { site } from '../../config/site';
 </script>
 
 <style>
-  .hero { padding-block: var(--space-9) var(--space-8); overflow: clip; }
+  /*
+    One grid, shared edges (PLAN.md §4.3):
+    - the hero fills most of the first screen, so the impact figures peek in below it
+    - the portrait's visible top (hair) lines up with the cap height of the name
+    - the caption sits directly under the bust, aligned with the face's left edge (the image has 15% side margins)
+  */
+  .hero {
+    display: grid;
+    align-content: center;
+    min-height: min(calc(100svh - var(--header-h) - 140px), 780px);
+    padding-block: var(--space-7);
+  }
   .hero-grid {
     display: grid;
-    grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.95fr);
+    grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
     gap: var(--space-7);
-    align-items: center;
+    align-items: start;
   }
+
   /* The name is the typographic moment: wide, heavy, tight, stacked */
   .name {
     font-size: var(--step-5);
@@ -160,16 +175,32 @@ import { site } from '../../config/site';
     margin: 0 0 var(--space-6);
   }
   .name span { display: block; }
-  .lead { font-size: var(--step-1); line-height: 1.5; color: var(--muted); max-width: 38ch; margin: 0; }
-  .ctas { display: flex; flex-wrap: wrap; gap: var(--space-3); margin-top: var(--space-6); }
+  .nw { white-space: nowrap; }
+  .lead { font-size: var(--step-1); line-height: 1.45; color: var(--text); max-width: 37ch; margin: 0; text-wrap: pretty; }
 
-  .hero-visual {
+  .ctas { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2) var(--space-5); margin-top: var(--space-6); }
+  /* Secondary action: quieter than a button, same 44px target */
+  .cta-quiet {
+    display: inline-flex;
+    align-items: center;
+    min-height: var(--target);
+    color: var(--text);
+    font-weight: 500;
+    text-decoration: underline;
+    text-decoration-color: var(--line);
+    text-decoration-thickness: 1px;
+    text-underline-offset: 0.3em;
+    transition: text-decoration-color var(--dur-1) var(--ease-out);
+  }
+  .cta-quiet:hover { text-decoration-color: currentColor; }
+  .status { margin: var(--space-4) 0 0; font-size: var(--step--1); color: var(--muted); }
+
+  .hero-visual { margin: 0; width: 100%; max-width: 440px; justify-self: end; }
+  .hero-media {
     position: relative;
-    margin: 0;
     aspect-ratio: 960 / 1056;
-    width: 100%;
-    max-width: 480px;
-    justify-self: end;
+    /* the image has ~7% empty space above the hair: pull it up so the hair meets the name's cap height */
+    margin-top: -7.5%;
     touch-action: pan-y;
   }
   .hero-still, .hero-still img { display: block; width: 100%; height: 100%; }
@@ -178,24 +209,26 @@ import { site } from '../../config/site';
   /* While the 3D version may start, hold the still back; it returns if 3D falls back. */
   :global(html[data-hero='pending']) .hero-still img,
   :global(html[data-hero='live']) .hero-still img { opacity: 0; }
-  .hero-visual :global(.hero-canvas) {
+  .hero-media :global(.hero-canvas) {
     position: absolute; inset: 0;
     width: 100% !important; height: 100% !important;
     opacity: 0;
     transition: opacity var(--dur-3) var(--ease-out);
   }
-  :global(html[data-hero='live']) .hero-visual :global(.hero-canvas) { opacity: 1; }
+  :global(html[data-hero='live']) .hero-media :global(.hero-canvas) { opacity: 1; }
 
   .hero-caption {
-    position: absolute; inset: auto 0 calc(-1 * var(--space-6)) 0;
-    margin: 0; text-align: center;
-    font: 450 var(--step--1) / 1.4 var(--font-sans); color: var(--muted);
+    /* the bust ends ~5% above the image bottom: tuck the caption up against it */
+    margin: -3% 0 0;
+    padding-inline-start: 15%;
+    font: 450 var(--step--1) / 1.45 var(--font-sans);
+    color: var(--muted);
     font-variant-numeric: tabular-nums;
   }
   .stages > span { transition: color var(--dur-2) var(--ease-out); }
-  .stages b { font-weight: 500; }
-  .arrow { margin-inline: 0.4ch; }
-  .checks { margin-inline-start: 1ch; opacity: 0; transition: opacity var(--dur-3) var(--ease-out); }
+  .stages b { font-weight: 550; }
+  .arrow { margin-inline: 0.35ch; }
+  .checks { display: block; opacity: 0; transition: opacity var(--dur-3) var(--ease-out); }
   .stages[data-stage='bronze'] [data-s='bronze'] { color: var(--bronze); }
   .stages[data-stage='silver'] [data-s='silver'] { color: var(--silver); }
   .stages[data-stage='gold'] [data-s='gold'],
@@ -203,25 +236,25 @@ import { site } from '../../config/site';
   .stages[data-stage='gold'] .checks,
   .stages[data-stage='done'] .checks { opacity: 1; }
 
+  /* Pinned to the portrait's top-right, quiet until hovered or focused */
   .hero-pause {
-    position: absolute; right: 0; bottom: 0; z-index: 2;
-    background: color-mix(in srgb, var(--bg) 80%, transparent);
-    border: 1px solid var(--line);
+    position: absolute; top: 9%; right: 4%; z-index: 2;
+    background: transparent;
+    border: 1px solid transparent;
     color: var(--muted);
+    border-radius: 999px;
+    transition: color var(--dur-1) var(--ease-out), border-color var(--dur-1) var(--ease-out);
   }
+  .hero-pause:hover, .hero-pause:focus-visible { color: var(--text); border-color: var(--line); background: var(--bg); }
   .hero-pause .i-play { display: none; }
   .hero-pause[aria-pressed='true'] .i-play { display: block; }
   .hero-pause[aria-pressed='true'] .i-pause { display: none; }
   .hero-pause[hidden] { display: none; }
 
   @media (max-width: 860px) {
-    .hero { padding-block: var(--space-8) var(--space-9); }
-    .hero-grid { grid-template-columns: 1fr; }
-    .hero-visual { justify-self: center; max-width: min(78vw, 380px); }
-  }
-  @media (max-width: 480px) {
-    .checks { display: none; }
-    .hero-caption { font-size: 0.75rem; white-space: nowrap; }
-    .arrow { margin-inline: 0.2ch; }
+    .hero { min-height: 0; padding-block: var(--space-6) var(--space-8); }
+    .hero-grid { grid-template-columns: 1fr; gap: var(--space-6); }
+    .hero-visual { justify-self: center; max-width: min(82vw, 360px); }
+    .hero-media { margin-top: 0; }
   }
 </style>

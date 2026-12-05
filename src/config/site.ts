@@ -14,7 +14,7 @@ export const site = {
   url: 'https://www.bisheshshahi.com.np',
   email: 'bisheshshahi921@gmail.com',
   location: 'Fort Worth, TX',
-  availability: 'Open to remote / hybrid',
+  availability: 'Open to remote or hybrid roles',
   links: {
     github: 'https://github.com/Bishesh-Shahi',
     linkedin: 'https://www.linkedin.com/in/bisheshshahi',
