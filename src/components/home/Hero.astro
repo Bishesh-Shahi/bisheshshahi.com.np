@@ -17,34 +17,129 @@ import { site } from '../../config/site';
       </div>
     </div>
 
-    <!-- Phase 2 replaces this with the data-block portrait (3D + static fallback). Same box, so no layout shift. -->
-    <div class="hero-visual" data-hero-visual>
-      <slot name="visual">
-        <svg viewBox="0 0 400 440" role="img" aria-label="Illustration: scattered data blocks lining up into a grid">
-          {Array.from({ length: 14 }, (_, r) =>
-            Array.from({ length: 12 }, (_, c) => {
-              const stage = c < 4 ? 'bronze' : c < 8 ? 'silver' : 'gold';
-              const jitter = stage === 'bronze' ? ((r * 7 + c * 13) % 9) - 4 : 0;
-              const size = stage === 'gold' ? 18 : stage === 'silver' ? 16 : 10 + ((r + c) % 6);
-              return (
-                <rect
-                  x={c * 32 + 8 + jitter}
-                  y={r * 31 + 8 - jitter}
-                  width={size}
-                  height={size}
-                  rx="3"
-                  class={stage}
-                  opacity={stage === 'bronze' ? 0.55 : stage === 'silver' ? 0.75 : 1}
-                />
-              );
-            }),
-          )}
-        </svg>
-      </slot>
-      <p class="hero-caption" aria-hidden="true">bronze → silver → gold</p>
-    </div>
+    <figure class="hero-visual" data-hero-visual>
+      <!-- Decide before paint whether the live 3D version may run. Cheap checks only; WebGL is tested on load. -->
+      <script is:inline>
+        (() => {
+          const n = navigator;
+          const ok =
+            !matchMedia('(prefers-reduced-motion: reduce)').matches &&
+            !(n.connection && n.connection.saveData) &&
+            (n.deviceMemory === undefined || n.deviceMemory > 4) &&
+            (n.hardwareConcurrency === undefined || n.hardwareConcurrency > 4);
+          if (ok) document.documentElement.dataset.hero = 'pending';
+        })();
+      </script>
+      <picture class="hero-still">
+        <source type="image/avif" srcset="/hero/portrait-480.avif 480w, /hero/portrait-960.avif 960w" sizes="(max-width: 860px) 78vw, 480px" />
+        <img
+          src="/hero/portrait-480.webp"
+          srcset="/hero/portrait-480.webp 480w, /hero/portrait-960.webp 960w"
+          sizes="(max-width: 860px) 78vw, 480px"
+          width="960"
+          height="1056"
+          alt="Portrait of Bishesh Shahi made of small gold data blocks"
+          fetchpriority="high"
+          decoding="async"
+        />
+      </picture>
+      <figcaption class="hero-caption">
+        <span class="visually-hidden">Illustration: data blocks flow from bronze to silver to gold and assemble into a portrait.</span>
+        <span class="stages" aria-hidden="true" data-hero-stages>
+          <span data-s="bronze">bronze <b data-count="bronze">–</b></span>
+          <span class="arrow">→</span>
+          <span data-s="silver">silver <b data-count="silver">–</b></span>
+          <span class="arrow">→</span>
+          <span data-s="gold">gold <b data-count="gold">–</b></span>
+          <span class="checks">✓ dedupe ✓ schema</span>
+        </span>
+      </figcaption>
+      <button type="button" class="icon-btn hero-pause" data-hero-pause aria-pressed="false" hidden>
+        <svg class="i-pause" width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="6" y="5" width="4" height="14" rx="1"></rect><rect x="14" y="5" width="4" height="14" rx="1"></rect></svg>
+        <svg class="i-play" width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5.5v13a1 1 0 0 0 1.5.86l10.5-6.5a1 1 0 0 0 0-1.72L9.5 4.64A1 1 0 0 0 8 5.5Z"></path></svg>
+        <span class="visually-hidden">Pause portrait animation</span>
+      </button>
+    </figure>
   </div>
 </section>
+
+<script>
+  import { formatCount, heroCounts } from '../../scripts/hero/caption';
+
+  const root = document.documentElement;
+  const box = document.querySelector<HTMLElement>('[data-hero-visual]');
+  const pauseBtn = document.querySelector<HTMLButtonElement>('[data-hero-pause]');
+
+  const setCounts = (c: { bronze: number; silver: number; gold: number }) => {
+    for (const k of ['bronze', 'silver', 'gold'] as const) {
+      const el = document.querySelector(`[data-count="${k}"]`);
+      if (el) el.textContent = formatCount(c[k]);
+    }
+  };
+  const setStage = (s: string) => document.querySelector('[data-hero-stages]')?.setAttribute('data-stage', s);
+  // Static version shows the finished pipeline
+  setCounts(heroCounts);
+  setStage('done');
+
+  const fallback = (why: string) => {
+    if (import.meta.env.DEV) console.info('[hero] static fallback:', why);
+    delete root.dataset.hero;
+    setStage('done');
+    if (pauseBtn) pauseBtn.hidden = true;
+  };
+
+  async function start() {
+    if (!box || root.dataset.hero !== 'pending') return;
+    const probe = document.createElement('canvas').getContext('webgl2');
+    if (!probe) return fallback('no WebGL2');
+    probe.getExtension('WEBGL_lose_context')?.loseContext();
+
+    // ?hero=force skips the speed checks (debugging, automated tests on software GPUs)
+    const forced = new URLSearchParams(location.search).has('hero');
+    let timedOut = false;
+    const timeout = setTimeout(() => { timedOut = true; fallback('timeout'); }, forced ? 20000 : 6000);
+    try {
+      const { createHero } = await import('../../scripts/hero/HeroScene');
+      if (timedOut) return;
+      const hero = await createHero({
+        container: box,
+        onStage: (s, counts) => { setCounts(counts); setStage(s); },
+        onPerf: (avg) => {
+          // below ~25fps after warm-up: this device should get the still image instead
+          if (avg > 40 && !forced) {
+            hero.dispose();
+            fallback(`slow: ${avg.toFixed(0)}ms/frame`);
+          }
+        },
+      });
+      clearTimeout(timeout);
+      // Too slow to start: the still image is already showing, so drop the scene
+      if (timedOut) return hero.dispose();
+      root.dataset.hero = 'live';
+      hero.setDark(root.dataset.theme === 'dark');
+      window.addEventListener('theme:change', (e) => hero.setDark((e as CustomEvent<{ dark: boolean }>).detail.dark));
+      if (pauseBtn) {
+        pauseBtn.hidden = false;
+        pauseBtn.addEventListener('click', () => {
+          const pause = hero.playing;
+          pause ? hero.pause() : hero.play();
+          pauseBtn.setAttribute('aria-pressed', String(pause));
+          const label = pauseBtn.querySelector('.visually-hidden');
+          if (label) label.textContent = pause ? 'Play portrait animation' : 'Pause portrait animation';
+        });
+      }
+      hero.play();
+    } catch (err) {
+      clearTimeout(timeout);
+      fallback(String(err));
+    }
+  }
+
+  const idle = (cb: () => void) =>
+    'requestIdleCallback' in window ? requestIdleCallback(cb, { timeout: 2500 }) : setTimeout(cb, 600);
+  if (document.readyState === 'complete') idle(start);
+  else window.addEventListener('load', () => idle(start), { once: true });
+</script>
 
 <style>
   .hero { padding-block: var(--space-9) var(--space-8); overflow: clip; }
@@ -57,19 +152,66 @@ import { site } from '../../config/site';
   h1 { font-size: var(--step-5); letter-spacing: -0.03em; margin-bottom: var(--space-5); }
   .lead { font-size: var(--step-1); line-height: 1.5; color: var(--muted); max-width: 34ch; }
   .ctas { display: flex; flex-wrap: wrap; gap: var(--space-3); margin-top: var(--space-6); }
-  .hero-visual { position: relative; aspect-ratio: 400 / 440; width: 100%; max-width: 480px; justify-self: end; }
-  .hero-visual svg { width: 100%; height: auto; }
-  .hero-visual :global(.bronze) { fill: var(--bronze); }
-  .hero-visual :global(.silver) { fill: var(--silver); }
-  .hero-visual :global(.gold) { fill: var(--gold); }
+
+  .hero-visual {
+    position: relative;
+    margin: 0;
+    aspect-ratio: 960 / 1056;
+    width: 100%;
+    max-width: 480px;
+    justify-self: end;
+    touch-action: pan-y;
+  }
+  .hero-still, .hero-still img { display: block; width: 100%; height: 100%; }
+  .hero-still img { object-fit: contain; transition: opacity var(--dur-3) var(--ease-out); }
+  :global(html[data-theme='light']) .hero-still img { filter: contrast(1.06) saturate(1.05); }
+  /* While the 3D version may start, hold the still back; it returns if 3D falls back. */
+  :global(html[data-hero='pending']) .hero-still img,
+  :global(html[data-hero='live']) .hero-still img { opacity: 0; }
+  .hero-visual :global(.hero-canvas) {
+    position: absolute; inset: 0;
+    width: 100% !important; height: 100% !important;
+    opacity: 0;
+    transition: opacity var(--dur-3) var(--ease-out);
+  }
+  :global(html[data-hero='live']) .hero-visual :global(.hero-canvas) { opacity: 1; }
+
   .hero-caption {
     position: absolute; inset: auto 0 calc(-1 * var(--space-6)) 0;
     margin: 0; text-align: center;
-    font: 400 var(--step--1) / 1 var(--font-mono); color: var(--muted);
+    font: 400 var(--step--1) / 1.4 var(--font-mono); color: var(--muted);
+    font-variant-numeric: tabular-nums;
   }
+  .stages > span { transition: color var(--dur-2) var(--ease-out); }
+  .stages b { font-weight: 500; }
+  .arrow { margin-inline: 0.4ch; }
+  .checks { margin-inline-start: 1ch; opacity: 0; transition: opacity var(--dur-3) var(--ease-out); }
+  .stages[data-stage='bronze'] [data-s='bronze'] { color: var(--bronze); }
+  .stages[data-stage='silver'] [data-s='silver'] { color: var(--silver); }
+  .stages[data-stage='gold'] [data-s='gold'],
+  .stages[data-stage='done'] [data-s='gold'] { color: var(--gold); }
+  .stages[data-stage='gold'] .checks,
+  .stages[data-stage='done'] .checks { opacity: 1; }
+
+  .hero-pause {
+    position: absolute; right: 0; bottom: 0; z-index: 2;
+    background: color-mix(in srgb, var(--bg) 80%, transparent);
+    border: 1px solid var(--line);
+    color: var(--muted);
+  }
+  .hero-pause .i-play { display: none; }
+  .hero-pause[aria-pressed='true'] .i-play { display: block; }
+  .hero-pause[aria-pressed='true'] .i-pause { display: none; }
+  .hero-pause[hidden] { display: none; }
+
   @media (max-width: 860px) {
-    .hero { padding-block: var(--space-8) var(--space-8); }
+    .hero { padding-block: var(--space-8) var(--space-9); }
     .hero-grid { grid-template-columns: 1fr; }
     .hero-visual { justify-self: center; max-width: min(78vw, 380px); }
+  }
+  @media (max-width: 480px) {
+    .checks { display: none; }
+    .hero-caption { font-size: 0.75rem; white-space: nowrap; }
+    .arrow { margin-inline: 0.2ch; }
   }
 </style>

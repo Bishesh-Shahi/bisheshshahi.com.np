@@ -71,8 +71,6 @@ export default function CommandMenu() {
     return () => d.removeEventListener('close', onClose);
   }, []);
 
-  useEffect(() => { setActive(0); }, [query]);
-
   // Keep the active option in view
   useEffect(() => {
     if (!open) return;
@@ -99,7 +97,7 @@ export default function CommandMenu() {
     else if (e.key === 'ArrowUp') { e.preventDefault(); setActive((a) => (results.length ? (a - 1 + results.length) % results.length : 0)); }
     else if (e.key === 'Home') { e.preventDefault(); setActive(0); }
     else if (e.key === 'End') { e.preventDefault(); setActive(Math.max(0, results.length - 1)); }
-    else if (e.key === 'Enter') { e.preventDefault(); const item = results[active]; if (item) void runItem(item); }
+    else if (e.key === 'Enter') { e.preventDefault(); const item = results[Math.min(active, results.length - 1)]; if (item) void runItem(item); }
   };
 
   let lastGroup: CommandGroup | null = null;
@@ -127,7 +125,7 @@ export default function CommandMenu() {
             autoComplete="off"
             spellCheck={false}
             value={query}
-            onChange={(e) => setQuery(e.target.value)}
+            onChange={(e) => { setQuery(e.target.value); setActive(0); }}
             onKeyDown={onKeyDown}
           />
           <kbd aria-hidden="true">Esc</kbd>
