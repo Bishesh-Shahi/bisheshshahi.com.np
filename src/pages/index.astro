@@ -9,6 +9,7 @@ import Contact from '../components/home/Contact.astro';
 import PromoteDemo from '../components/craft/PromoteDemo.astro';
 import RedactDemo from '../components/craft/RedactDemo.astro';
 import Projects from '../components/home/Projects.astro';
+import Research from '../components/home/Research.astro';
 ---
 
 <BaseLayout>
@@ -42,8 +43,12 @@ import Projects from '../components/home/Projects.astro';
     <p class="placeholder-note">The three newest posts land here in phase 6.</p>
   </Section>
 
-  <Section id="research" title="Research">
-    <p class="placeholder-note">Publications land here in phase 5.</p>
+  <Section
+    id="research"
+    title="Research"
+    intro="Papers I have written or co-written on applied machine learning, robotics and AI in healthcare."
+  >
+    <Research />
   </Section>
 
   <Section id="toolbox" title="Toolbox" intro="Grouped by what they're for, with where I actually used them.">

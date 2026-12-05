@@ -11,7 +11,8 @@
     "check": "astro check",
     "test:unit": "node --test tests/unit/*.test.mjs",
     "test:e2e": "playwright test",
-    "screenshots": "node scripts/screenshots.mjs"
+    "screenshots": "node scripts/screenshots.mjs",
+    "pubs:import": "node scripts/publications/import.mjs"
   },
   "dependencies": {
     "@astrojs/mdx": "^8.1.6",

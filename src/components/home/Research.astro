@@ -1,0 +1,77 @@
+---
+import data from '../../data/publications.json';
+import { validatePublications, visiblePublications, splitAuthors, formatDay } from '../../lib/publications';
+
+const file = validatePublications(data);
+const papers = visiblePublications(file);
+---
+
+<div class="research">
+  <ol class="pubs" reversed>
+    {papers.map((p) => (
+      <li class="pub">
+        <span class="year">{p.year}</span>
+        <div class="body">
+          <h3 class="title"><a href={p.url} rel="noopener">{p.title}</a></h3>
+          <p class="authors">
+            {splitAuthors(p.authors).map((a) => (a.me ? <strong>{a.text}</strong> : a.text))}
+          </p>
+          {p.venue && <p class="venue">{p.venue}</p>}
+        </div>
+        <span class="cites">
+          {p.citations > 0 ? (
+            <><b>{p.citations}</b> {p.citations === 1 ? 'citation' : 'citations'}</>
+          ) : (
+            <span class="none">No citations yet</span>
+          )}
+        </span>
+      </li>
+    ))}
+  </ol>
+  <p class="foot">
+    <a class="scholar" href={file.profileUrl} rel="noopener">View on Google Scholar</a>
+    <span class="asof">Citation counts as of {formatDay(file.citationsAsOf)}. Author lists ending in … are shortened by Scholar.</span>
+  </p>
+</div>
+
+<style>
+  .pubs { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--line); }
+  .pub {
+    display: grid;
+    grid-template-columns: 4.5rem minmax(0, 1fr) 9rem;
+    gap: var(--space-1) var(--space-5);
+    align-items: baseline;
+    padding-block: var(--space-4);
+    border-bottom: 1px solid var(--line-soft);
+  }
+  /* the whole row opens the paper (Fitts): one tab stop, big target */
+  .pub { position: relative; isolation: isolate; }
+  /* hover wash bleeds slightly past the text column so the rules keep one shared edge */
+  .pub::before {
+    content: ""; position: absolute; z-index: -1; inset: 0 calc(-1 * var(--space-3));
+    border-radius: var(--radius-control); background: var(--surface);
+    opacity: 0; transition: opacity var(--dur-1) var(--ease-out);
+  }
+  .pub:hover::before { opacity: 1; }
+  .pub:has(a:focus-visible)::before { opacity: 1; outline: 2px solid var(--accent); }
+  .title a::after { content: ""; position: absolute; inset: 0; }
+  .title a:focus-visible { outline: none; }
+  .year { color: var(--muted); font-variant-numeric: tabular-nums; }
+  .title { margin: 0; font-size: var(--step-0); font-weight: 600; line-height: 1.4; max-width: 62ch; }
+  .title a { color: var(--text); text-decoration: none; }
+  .pub:hover .title a { text-decoration: underline; text-underline-offset: 0.2em; }
+  .authors, .venue { margin: var(--space-1) 0 0; font-size: var(--step--1); line-height: 1.5; color: var(--muted); }
+  .authors strong { color: var(--text); font-weight: 600; }
+  .cites { text-align: end; font-size: var(--step--1); color: var(--muted); font-variant-numeric: tabular-nums; }
+  .cites b { color: var(--text); font-weight: 600; }
+  .foot { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2) var(--space-5); margin: var(--space-5) 0 0; }
+  .scholar { display: inline-flex; align-items: center; min-height: var(--target); font-weight: 600; }
+  .asof { font-size: var(--step--1); color: var(--muted); }
+
+  @media (max-width: 640px) {
+    .pub { grid-template-columns: minmax(0, 1fr); }
+    .year, .cites { grid-row: 1; text-align: start; }
+    .cites { grid-row: 3; }
+    .year { font-size: var(--step--1); }
+  }
+</style>
