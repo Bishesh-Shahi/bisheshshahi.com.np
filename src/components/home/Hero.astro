@@ -5,11 +5,12 @@ import { site } from '../../config/site';
 <section class="hero" aria-labelledby="hero-title">
   <div class="container hero-grid">
     <div class="hero-copy">
-      <p class="eyebrow">Data engineer · {site.location}</p>
-      <h1 id="hero-title">{site.name}</h1>
+      <h1 id="hero-title" class="name">
+        {site.name.split(' ').map((w) => <span>{w}</span>)}
+      </h1>
       <p class="lead">
-        I build lakehouse, streaming and AI-ready data platforms for healthcare, insurance and banking, so the data
-        arrives on time, is governed, and can be trusted.
+        I'm a data engineer in Fort Worth, Texas. For six years I've built lakehouse, streaming and AI-ready data
+        platforms for healthcare, insurance and banking, so the data arrives on time, is governed, and can be trusted.
       </p>
       <div class="ctas">
         <a class="btn btn--primary" href="#projects">See projects</a>
@@ -149,8 +150,17 @@ import { site } from '../../config/site';
     gap: var(--space-7);
     align-items: center;
   }
-  h1 { font-size: var(--step-5); letter-spacing: -0.03em; margin-bottom: var(--space-5); }
-  .lead { font-size: var(--step-1); line-height: 1.5; color: var(--muted); max-width: 34ch; }
+  /* The name is the typographic moment: wide, heavy, tight, stacked */
+  .name {
+    font-size: var(--step-5);
+    font-weight: 780;
+    font-stretch: var(--wdth-display);
+    letter-spacing: -0.045em;
+    line-height: 0.9;
+    margin: 0 0 var(--space-6);
+  }
+  .name span { display: block; }
+  .lead { font-size: var(--step-1); line-height: 1.5; color: var(--muted); max-width: 38ch; margin: 0; }
   .ctas { display: flex; flex-wrap: wrap; gap: var(--space-3); margin-top: var(--space-6); }
 
   .hero-visual {
@@ -179,7 +189,7 @@ import { site } from '../../config/site';
   .hero-caption {
     position: absolute; inset: auto 0 calc(-1 * var(--space-6)) 0;
     margin: 0; text-align: center;
-    font: 400 var(--step--1) / 1.4 var(--font-mono); color: var(--muted);
+    font: 450 var(--step--1) / 1.4 var(--font-sans); color: var(--muted);
     font-variant-numeric: tabular-nums;
   }
   .stages > span { transition: color var(--dur-2) var(--ease-out); }

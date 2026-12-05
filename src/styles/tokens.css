@@ -4,17 +4,22 @@
 */
 :root {
   /* Type */
-  --font-sans: 'Schibsted Grotesk Variable', 'Schibsted Grotesk Fallback', system-ui, sans-serif;
-  --font-serif: 'Source Serif 4 Variable', 'Source Serif Fallback', Georgia, serif;
+  --font-sans: 'Mona Sans Variable', 'Mona Sans Fallback', system-ui, sans-serif;
+  --font-serif: 'Newsreader Variable', 'Newsreader Fallback', Georgia, serif;
   --font-mono: 'JetBrains Mono Variable', 'JetBrains Mono Fallback', ui-monospace, monospace;
 
-  --step--1: 0.8rem;      /* 13.6px meta */
+  --step--1: 0.8235rem;   /* 14px meta */
   --step-0: 1rem;         /* 17px body (html font-size: 106.25%) */
-  --step-1: 1.25rem;      /* 21.25px */
-  --step-2: 1.5625rem;    /* 26.5px */
-  --step-3: 1.953rem;     /* 33.2px */
-  --step-4: clamp(2.1rem, 1.4rem + 3vw, 3.05rem);
-  --step-5: clamp(2.6rem, 1.6rem + 4.6vw, 4.45rem);
+  --step-1: 1.2353rem;    /* 21px */
+  --step-2: 1.5294rem;    /* 26px */
+  --step-3: 2rem;         /* 34px */
+  --step-4: clamp(2.1rem, 1.3rem + 3.2vw, 3.3rem);
+  --step-5: clamp(3.2rem, 1rem + 13vw, 6.1rem); /* display: your name */
+
+  /* Mona Sans width axis (font-stretch): wide for display, condensed for figures */
+  --wdth-display: 120%;
+  --wdth-heading: 112%;
+  --wdth-figures: 78%;
 
   --measure: 68ch;
   --measure-ui: 60ch;
@@ -24,8 +29,8 @@
   --space-5: 24px; --space-6: 32px; --space-7: 48px; --space-8: 64px;
   --space-9: 96px; --space-10: 128px;
 
-  --radius-control: 6px;
-  --radius-card: 10px;
+  --radius-control: 4px;
+  --radius-card: 8px;
   --radius-pill: 999px;
 
   --target: 44px; /* Fitts: minimum hit area */
@@ -42,50 +47,52 @@
   --ease-in-out: cubic-bezier(.65, 0, .35, 1);
   --ease-in: cubic-bezier(.4, 0, 1, 1);
 
-  /* Light theme (default) */
+  /* Light theme (default). Graphite on cool paper; colour only from the medallion metals (PLAN.md §4.2) */
   color-scheme: light;
-  --bg: #FAF8F4;
-  --surface: #F2EFE9;
-  --text: #1B1A17;
-  --muted: #5C5850;
-  --accent: #8A4B0F;
+  --bg: #F1F2F3;
+  --surface: #FFFFFF;
+  --text: #111315;
+  --muted: #555B62;
+  --accent: #111315;          /* ink: links, focus ring, primary button */
   --accent-contrast: #FFFFFF;
   --bronze: #8C5523;
   --silver: #5E6670;
-  --gold: #80600A;
-  --line: #DDD8CE;
-  --shadow-raised: 0 1px 2px rgb(27 26 23 / .06), 0 4px 16px rgb(27 26 23 / .05);
-  --shadow-overlay: 0 12px 48px rgb(27 26 23 / .18);
-  --scrim: rgb(27 26 23 / .32);
+  --gold: #7A5A06;
+  --line: #C9CDD2;
+  --line-soft: #DDE0E3;
+  --shadow-raised: none;
+  --shadow-overlay: 0 16px 48px rgb(17 19 21 / .18), 0 2px 6px rgb(17 19 21 / .08);
+  --scrim: rgb(17 19 21 / .32);
 }
 
 :root[data-theme='dark'] {
   color-scheme: dark;
-  --bg: #0E0E0C;
-  --surface: #181815;
-  --text: #ECE9E2;
-  --muted: #A39E94;
-  --accent: #E8A85A;
-  --accent-contrast: #1B1A17;
+  --bg: #131416;
+  --surface: #1C1E21;
+  --text: #ECEDEE;
+  --muted: #A2A7AD;
+  --accent: #ECEDEE;
+  --accent-contrast: #131416;
   --bronze: #D9925A;
   --silver: #B4BCC6;
   --gold: #E5C25A;
-  --line: #2C2B27;
-  --shadow-raised: 0 1px 2px rgb(0 0 0 / .4), 0 4px 16px rgb(0 0 0 / .3);
-  --shadow-overlay: 0 12px 48px rgb(0 0 0 / .6);
+  --line: #3A3E43;
+  --line-soft: #2A2D31;
+  --shadow-raised: none;
+  --shadow-overlay: 0 16px 48px rgb(0 0 0 / .55);
   --scrim: rgb(0 0 0 / .55);
 }
 
 /* Metric-matched fallbacks so the web-font swap causes no layout shift */
 @font-face {
-  font-family: 'Schibsted Grotesk Fallback';
+  font-family: 'Mona Sans Fallback';
   src: local('Arial');
-  size-adjust: 100.5%;
-  ascent-override: 96%;
-  descent-override: 25%;
+  size-adjust: 103%;
+  ascent-override: 92%;
+  descent-override: 24%;
 }
 @font-face {
-  font-family: 'Source Serif Fallback';
+  font-family: 'Newsreader Fallback';
   src: local('Georgia');
   size-adjust: 98%;
   ascent-override: 92%;

@@ -62,11 +62,13 @@ const stats = await getOrdered('impact', 'src/data/impact.yaml');
     gap: var(--space-5);
   }
   .stat { border-top: 1px solid var(--text); padding-top: var(--space-4); }
+  /* figures: Mona Sans condensed, like a dense table column */
   .num {
     margin: 0 0 var(--space-2);
-    font: 600 var(--step-3) / 1 var(--font-mono);
+    font: 560 clamp(2.4rem, 1.6rem + 2.4vw, 3.4rem) / 0.95 var(--font-sans);
+    font-stretch: var(--wdth-figures);
     font-variant-numeric: tabular-nums;
-    letter-spacing: -0.02em;
+    letter-spacing: -0.03em;
     min-width: 5ch; /* reserve width so counting never shifts layout */
   }
   .label { margin: 0; color: var(--muted); font-size: var(--step--1); line-height: 1.45; max-width: 24ch; }

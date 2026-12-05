@@ -81,59 +81,61 @@ GSAP ScrollTrigger (~70 KB) vs **CSS scroll-driven animations** (`animation-time
 
 ---
 
-## 4. Design direction: "Ledger"
+## 4. Design direction: "Graphite & metals" (revised 2026-12-05)
 
-Warm paper, ink, and one material accent. It should feel like a well-kept engineering notebook: dense where it should be (archive, git-log, toolbox), generous where it matters (hero, case studies).
+> Replaces the original "Ledger" direction (warm cream paper, clay accent, all-caps mono labels), which you
+> rightly said read as AI-made. Checked against the common tells of generated pages, Ledger had five of them.
 
-The **Bronze / Silver / Gold** colours are *semantic*: they mean data quality tiers, and appear only in the hero, the demos and the case-study diagrams. Everywhere else the UI is ink-on-paper plus one accent, so the data story reads as the content (HIG: **deference**).
+**Idea.** The UI is graphite on cool paper with **no brand accent colour at all**. The only colour on the site
+is the three medallion metals, and they appear only where data moves: the portrait, the demos, the diagrams.
+The colour means something (data quality tier), so it never decorates.
+
+**The one bold thing** is the portrait. Everything around it stays quiet. The type does the rest: Mona Sans has
+a width axis, so the name is set wide and heavy, and figures are set condensed, like a dense table column.
 
 ### 4.1 Typography
-Self-hosted via Fontsource, latin subset, `font-display: swap` with metric-matched fallbacks (`size-adjust`), so swapping fonts causes no layout shift.
+Self-hosted via Fontsource (OFL), latin subset, `font-display: swap`, metric-matched fallback.
 
-| Role | Font | Why |
+| Role | Font | Setting |
 |---|---|---|
-| UI + headings | **Schibsted Grotesk** (400/500/700) | A grotesk with character; not Inter/Geist, which read "template" |
-| Long-form body (blog posts) | **Source Serif 4** (400/600, italic) | rmoff-style readable measure; comfortable for 2,000-word posts |
-| Code, git-log, data, numbers | **JetBrains Mono** (400/600) | Tabular figures; the "engineer" texture used sparingly |
+| Everything (UI, headings, body) | **Mona Sans** variable (GitHub, by Degarism) | weight 200–900, width 75–125% |
+| Blog post body only | **Newsreader** variable | optical sizes; serif for long reading |
+| Code, commit hashes | **JetBrains Mono** | only where the content is literally code |
 
-**Type scale**: major third (1.25), base 17px, fluid display sizes via `clamp()`.
-
-| Token | Size | Use |
+| Token | Size / setting | Use |
 |---|---|---|
-| `--step--1` | 13.6px | meta, dates, chips |
-| `--step-0` | 17px | body (line-height 1.6) |
-| `--step-1` | 21.25px | lead text, h4 |
-| `--step-2` | 26.5px | h3 |
-| `--step-3` | 33.2px | h2 / section titles |
-| `--step-4` | clamp(36px, 5vw, 52px) | page titles |
-| `--step-5` | clamp(44px, 7vw, 76px) | hero name |
-
-Measure: prose capped at `68ch`; UI text at `60ch`.
+| `--step--1` | 14px, 450 | meta, dates (sentence case, never all caps) |
+| `--step-0` | 17px / 1.6, 400 | body |
+| `--step-1` | 21px, 400 | lead |
+| `--step-2` | 26px, 620, width 108 | h3 |
+| `--step-3` | 34px, 650, width 112, −0.02em | h2 |
+| `--step-4` | clamp(36–56px), 700, width 115 | page titles |
+| display | clamp(48–104px), 780, width 120, −0.04em, line-height 0.92 | your name |
+| figures | width 78, 560, tabular | impact numbers, metrics |
 
 ### 4.2 Colour tokens (contrast measured, WCAG AA)
 
-| Token | Light | Dark | Contrast on bg (L / D) |
-|---|---|---|---|
-| `--bg` | `#FAF8F4` | `#0E0E0C` | — |
-| `--surface` | `#F2EFE9` | `#181815` | — |
-| `--text` | `#1B1A17` | `#ECE9E2` | 16.4 / 15.9 |
-| `--muted` | `#5C5850` | `#A39E94` | 6.7 / 7.3 |
-| `--accent` (links, focus, CTA) | `#8A4B0F` | `#E8A85A` | 6.4 / 9.4 |
-| `--bronze` | `#8C5523` | `#D9925A` | 5.8 / 7.6 |
-| `--silver` | `#5E6670` | `#B4BCC6` | 5.5 / 10.1 |
-| `--gold` | `#80600A` | `#E5C25A` | 5.5 / 11.2 |
-| `--line` (hairlines, decorative only) | `#DDD8CE` | `#2C2B27` | — |
+| Token | Light | Dark | On bg / surface (L) | On bg / surface (D) |
+|---|---|---|---|---|
+| `--bg` (cool paper) | `#F1F2F3` | `#131416` | — | — |
+| `--surface` (raised sheet) | `#FFFFFF` | `#1C1E21` | — | — |
+| `--text` / `--ink` (links, focus, primary button) | `#111315` | `#ECEDEE` | 16.6 / 18.6 | 15.7 / 14.3 |
+| `--muted` | `#555B62` | `#A2A7AD` | 6.1 / 6.9 | 7.6 / 6.9 |
+| `--bronze` | `#8C5523` | `#D9925A` | 5.5 / 6.1 | 7.2 / 6.5 |
+| `--silver` | `#5E6670` | `#B4BCC6` | 5.2 / 5.8 | 9.6 / 8.7 |
+| `--gold` | `#7A5A06` | `#E5C25A` | 5.7 / 6.4 | 10.7 / 9.7 |
+| `--line` (decorative hairlines only) | `#C9CDD2` | `#3A3E43` | — | — |
 
-All text tokens pass ≥ 4.5:1 on both `--bg` and `--surface`. The focus ring uses `--accent` (2px solid + 2px offset), which is ≥ 3:1 against every background, so it meets WCAG 2.4.11/2.4.13.
+Links are ink with an underline (no colour needed to find them). The focus ring is ink, 2px + 2px offset.
 
-Theme: light / dark / system, stored in `localStorage`. An inline `<head>` script sets it before first paint (no flash).
-
-### 4.3 Space, radius, elevation
-- Space: 4px base, steps `4 8 12 16 24 32 48 64 96 128`.
-- Radius: `6px` controls, `10px` cards, `999px` chips/pills.
-- Elevation (HIG **depth**): three layers only. Page → raised card (1px line + soft shadow) → overlay (⌘K, image zoom) with a backdrop dim. Depth always means "this is on top of that", never decoration.
-
----
+### 4.3 Structure rules (what makes it not a template)
+- **No eyebrow labels** above headings, no all-caps labels anywhere, no `A · B · C` meta strings, no `→` glued
+  onto link text. A heading plus one plain sentence says what a section is.
+- **Cards only for things you open** (case studies, repos). Demos sit on a white sheet; lists stay lists.
+- Radius: 4px controls, 8px sheets. No pills except toggle buttons. Shadows only on overlays (⌘K).
+- **Left-aligned** everything, on one grid; generous left column, dense where content is dense (git log, toolbox).
+- **Motion:** the portrait is the one orchestrated moment. No scroll-reveal on sections. Motion otherwise only
+  answers something you did (hold, expand, toggle).
 
 ## 5. Design principles → concrete choices
 

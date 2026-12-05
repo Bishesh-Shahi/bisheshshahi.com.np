@@ -74,10 +74,8 @@ const path = Astro.url.pathname;
     position: sticky;
     top: 0;
     z-index: 50;
-    background: color-mix(in srgb, var(--bg) 88%, transparent);
-    backdrop-filter: saturate(1.2) blur(10px);
-    -webkit-backdrop-filter: saturate(1.2) blur(10px);
-    border-bottom: 1px solid var(--line);
+    background: var(--bg);
+    border-bottom: 1px solid var(--line-soft);
   }
   .bar {
     display: flex;
@@ -92,17 +90,19 @@ const path = Astro.url.pathname;
     min-height: var(--target);
     color: var(--text);
     text-decoration: none;
-    font-weight: 700;
+    font-weight: 650;
+    font-stretch: var(--wdth-heading);
   }
   .brand-mark {
     display: inline-grid;
     place-items: center;
     width: 32px; height: 32px;
-    border-radius: 8px;
+    border-radius: var(--radius-control);
     background: var(--text);
     color: var(--bg);
-    font: 600 13px/1 var(--font-mono);
-    letter-spacing: 0.02em;
+    font: 750 14px/1 var(--font-sans);
+    font-stretch: var(--wdth-display);
+    letter-spacing: -0.02em;
   }
   .brand-name { font-size: var(--step-0); }
   .nav { margin-inline-start: auto; }
