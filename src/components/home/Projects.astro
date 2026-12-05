@@ -1,0 +1,119 @@
+---
+import { getCollection } from 'astro:content';
+import ProjectCard from '../projects/ProjectCard.astro';
+import RepoCard from '../projects/RepoCard.astro';
+import { github } from '../../config/github';
+import { site } from '../../config/site';
+
+const projects = (await getCollection('projects', (p) => !p.data.draft)).sort((a, b) => a.data.order - b.data.order);
+// skip the lookup entirely while the section is off (avoids an 'empty collection' warning)
+const repos = github.pinned.length || github.showUnpinned ? await getCollection('repos') : [];
+// keep the order the loader chose (pinned first, in config order)
+const order = new Map([...github.pinned.map((n, i) => [n.toLowerCase(), i] as const)]);
+repos.sort((a, b) => (order.get(a.id.toLowerCase()) ?? 999) - (order.get(b.id.toLowerCase()) ?? 999) || b.data.pushedAt.localeCompare(a.data.pushedAt));
+const languages = [...new Set(repos.map((r) => r.data.language || 'Other'))].sort();
+const fetchedAt = repos[0]?.data.fetchedAt ?? '';
+---
+
+<div class="cases">
+  {projects.map((p) => <ProjectCard project={p} />)}
+</div>
+<p class="note">Case studies are written from my résumé. Diagrams are simplified and leave out anything confidential.</p>
+
+<section class="oss" aria-labelledby="oss-title" data-oss data-user={github.username} data-fetched={fetchedAt}>
+  <div class="oss-head">
+    <h3 id="oss-title">Open source</h3>
+    <a class="oss-all" href={site.links.github} rel="me">All repos on GitHub <span aria-hidden="true">↗</span></a>
+  </div>
+
+  {repos.length === 0 ? (
+    <p class="empty">
+      Working on something worth pinning. Meanwhile, everything's on <a href={site.links.github} rel="me">GitHub</a>.
+    </p>
+  ) : (
+    <>
+      {languages.length >= 2 && (
+        <div class="filters" role="group" aria-label="Filter by language">
+          <button type="button" aria-pressed="true" data-filter="*">All</button>
+          {languages.map((l) => <button type="button" aria-pressed="false" data-filter={l}>{l}</button>)}
+        </div>
+      )}
+      <div class="repos">{repos.map((r) => <RepoCard repo={r} />)}</div>
+      <p class="visually-hidden" aria-live="polite" data-filter-status></p>
+    </>
+  )}
+</section>
+
+<script>
+  import { timeAgo } from '../../lib/github';
+
+  const oss = document.querySelector<HTMLElement>('[data-oss]');
+  const cards = [...document.querySelectorAll<HTMLElement>('[data-repo]')];
+
+  // Language filter
+  const buttons = [...document.querySelectorAll<HTMLButtonElement>('[data-filter]')];
+  const status = document.querySelector('[data-filter-status]');
+  for (const b of buttons) {
+    b.addEventListener('click', () => {
+      const f = b.dataset.filter!;
+      buttons.forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
+      let shown = 0;
+      for (const c of cards) {
+        const on = f === '*' || c.dataset.lang === f;
+        c.hidden = !on;
+        if (on) shown++;
+      }
+      if (status) status.textContent = `Showing ${shown} ${shown === 1 ? 'repo' : 'repos'}${f === '*' ? '' : ` in ${f}`}`;
+    });
+  }
+
+  // If the build is more than a day old, refresh stars and last-pushed from the public API.
+  // Fails silently: the build-time numbers stay.
+  const fetched = Date.parse(oss?.dataset.fetched ?? '');
+  if (oss && cards.length && fetched && Date.now() - fetched > 86_400_000) {
+    fetch(`https://api.github.com/users/${oss.dataset.user}/repos?per_page=100&type=owner`)
+      .then((r) => (r.ok ? r.json() : []))
+      .then((list: { name: string; stargazers_count: number; pushed_at: string }[]) => {
+        const by = new Map(list.map((r) => [r.name, r]));
+        for (const c of cards) {
+          const r = by.get(c.dataset.repo!);
+          if (!r) continue;
+          const stars = c.querySelector('[data-stars]');
+          const pushed = c.querySelector<HTMLTimeElement>('[data-pushed]');
+          if (stars) stars.textContent = String(r.stargazers_count);
+          if (pushed) { pushed.dateTime = r.pushed_at; pushed.textContent = timeAgo(r.pushed_at); }
+        }
+      })
+      .catch(() => {});
+  } else {
+    // keep "x days ago" honest relative to today, not the build day
+    for (const t of document.querySelectorAll<HTMLTimeElement>('[data-pushed]')) t.textContent = timeAgo(t.dateTime);
+  }
+</script>
+
+<style>
+  .cases { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-5); }
+  .note { margin: var(--space-4) 0 0; font-size: var(--step--1); color: var(--muted); }
+
+  .oss { margin-top: var(--space-8); }
+  .oss-head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: var(--space-3); margin-bottom: var(--space-4); }
+  .oss-head h3 { margin: 0; font-size: var(--step-2); }
+  .oss-all { display: inline-flex; align-items: center; min-height: var(--target); }
+  .empty {
+    margin: 0; padding: var(--space-5); border: 1px dashed var(--line); border-radius: var(--radius-card);
+    color: var(--muted); font-family: var(--font-mono); font-size: var(--step--1);
+  }
+  .filters { display: flex; flex-wrap: wrap; gap: var(--space-2); margin-bottom: var(--space-4); }
+  .filters button {
+    min-height: var(--target); padding: 0 var(--space-4); border-radius: var(--radius-pill);
+    border: 1px solid var(--line); background: transparent; color: var(--muted);
+    font: 400 var(--step--1) / 1 var(--font-mono); cursor: pointer;
+  }
+  .filters button[aria-pressed='true'] { color: var(--text); border-color: var(--text); }
+  .repos { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--space-4); }
+  .repos :global([data-repo][hidden]) { display: none; }
+
+  @media (max-width: 900px) { .repos { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  @media (max-width: 760px) { .cases { grid-template-columns: 1fr; } }
+  @media (max-width: 560px) { .repos { grid-template-columns: 1fr; } }
+</style>

@@ -1,0 +1,53 @@
+---
+import { getCollection, render, type CollectionEntry } from 'astro:content';
+import BaseLayout from '../../../layouts/BaseLayout.astro';
+import { timeAgo } from '../../../lib/github';
+import { github } from '../../../config/github';
+import '../../../styles/prose.css';
+
+// One page per pinned repo that has a README (see src/config/github.ts)
+export async function getStaticPaths() {
+  if (!github.pinned.length) return [];
+  const repos = await getCollection('repos', (r) => r.data.pinned && r.data.hasReadme);
+  return repos.map((repo) => ({ params: { repo: repo.id }, props: { repo } }));
+}
+
+interface Props { repo: CollectionEntry<'repos'> }
+const { repo } = Astro.props;
+const r = repo.data;
+const { Content } = await render(repo);
+---
+
+<BaseLayout title={r.name} description={r.description || `${r.name}, an open-source project by Bishesh Shahi.`}>
+  <article class="oss-page container">
+    <nav aria-label="Breadcrumb"><a class="back" href="/#projects"><span aria-hidden="true">←</span> All projects</a></nav>
+    <header class="head">
+      <p class="eyebrow">Open source</p>
+      <h1>{r.name}</h1>
+      {r.description && <p class="lead">{r.description}</p>}
+      <p class="facts">
+        {r.language && <span>{r.language}</span>}
+        <span>★ {r.stars}</span>
+        <span>pushed <time datetime={r.pushedAt}>{timeAgo(r.pushedAt)}</time></span>
+      </p>
+      <p class="links">
+        <a class="btn btn--primary" href={r.url}>View on GitHub</a>
+        {r.homepage && <a class="btn" href={r.homepage}>Live site</a>}
+      </p>
+    </header>
+    <div class="prose readme"><Content /></div>
+    <p class="fine">Rendered from the repository's README at build time.</p>
+  </article>
+</BaseLayout>
+
+<style>
+  .oss-page { padding-block: var(--space-6) var(--space-9); }
+  .back { display: inline-flex; align-items: center; gap: var(--space-2); min-height: var(--target); font-size: var(--step--1); }
+  .head { margin: var(--space-5) 0 var(--space-7); max-width: var(--measure-ui); }
+  h1 { font-family: var(--font-mono); font-size: var(--step-4); letter-spacing: -0.02em; }
+  .lead { font-size: var(--step-1); color: var(--muted); }
+  .facts { display: flex; flex-wrap: wrap; gap: var(--space-4); font: 400 var(--step--1) / 1.4 var(--font-mono); color: var(--muted); }
+  .links { display: flex; flex-wrap: wrap; gap: var(--space-3); }
+  .readme { padding-top: var(--space-6); border-top: 1px solid var(--line); }
+  .fine { margin-top: var(--space-8); font-size: var(--step--1); color: var(--muted); }
+</style>

@@ -8,6 +8,7 @@ import Toolbox from '../components/home/Toolbox.astro';
 import Contact from '../components/home/Contact.astro';
 import PromoteDemo from '../components/craft/PromoteDemo.astro';
 import RedactDemo from '../components/craft/RedactDemo.astro';
+import Projects from '../components/home/Projects.astro';
 ---
 
 <BaseLayout>
@@ -28,8 +29,13 @@ import RedactDemo from '../components/craft/RedactDemo.astro';
     <RedactDemo />
   </Section>
 
-  <Section id="projects" eyebrow="Case studies" title="Projects">
-    <p class="placeholder-note">Case studies and the GitHub section land here in phase 4.</p>
+  <Section
+    id="projects"
+    eyebrow="Case studies"
+    title="Projects"
+    intro="What I built at work, from the problem to the result. Open one for the architecture and my part in it."
+  >
+    <Projects />
   </Section>
 
   <Section id="writing" eyebrow="Latest writing" title="Writing">

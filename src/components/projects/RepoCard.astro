@@ -1,0 +1,38 @@
+---
+import type { CollectionEntry } from 'astro:content';
+import { timeAgo } from '../../lib/github';
+
+interface Props { repo: CollectionEntry<'repos'> }
+const { repo } = Astro.props;
+const r = repo.data;
+// Pinned repos with a README get a page on this site; others link straight to GitHub
+const internal = r.pinned && r.hasReadme;
+const href = internal ? `/projects/oss/${r.name}` : r.url;
+---
+
+<article class="repo" data-repo={r.name} data-lang={r.language || 'Other'}>
+  {r.image && <img class="thumb" src={r.image} alt="" loading="lazy" decoding="async" width="320" height="180" />}
+  <h3 class="name"><a href={href} {...(internal ? {} : { rel: 'noopener' })}>{r.name}{!internal && <span class="visually-hidden"> (on GitHub)</span>}</a></h3>
+  {r.description && <p class="desc">{r.description}</p>}
+  {r.topics.length > 0 && <ul class="topics" aria-label="Topics">{r.topics.slice(0, 4).map((t) => <li>{t}</li>)}</ul>}
+  <p class="facts">
+    {r.language && <span>{r.language}</span>}
+    <span><span aria-hidden="true">★</span> <span data-stars>{r.stars}</span><span class="visually-hidden"> stars</span></span>
+    <span>pushed <time datetime={r.pushedAt} data-pushed>{timeAgo(r.pushedAt)}</time></span>
+  </p>
+</article>
+
+<style>
+  .repo { position: relative; display: flex; flex-direction: column; gap: var(--space-2); padding: var(--space-4) var(--space-5); border: 1px solid var(--line); border-radius: var(--radius-card); }
+  .repo:hover { border-color: var(--muted); }
+  .repo:has(a:focus-visible) { outline: 2px solid var(--accent); outline-offset: 2px; }
+  .thumb { width: 100%; height: auto; aspect-ratio: 16 / 9; object-fit: cover; border-radius: var(--radius-control); border: 1px solid var(--line); background: var(--surface); }
+  .name { margin: 0; font: 600 var(--step-0) / 1.3 var(--font-mono); }
+  .name a { color: var(--text); text-decoration: none; }
+  .name a::after { content: ''; position: absolute; inset: 0; }
+  .name a:focus-visible { outline: none; }
+  .desc { margin: 0; font-size: var(--step--1); color: var(--muted); }
+  .topics { list-style: none; display: flex; flex-wrap: wrap; gap: 6px; margin: 0; padding: 0; }
+  .topics li { font: 400 0.72rem / 1 var(--font-mono); padding: 4px 7px; border-radius: var(--radius-pill); background: var(--surface); }
+  .facts { margin: auto 0 0; display: flex; flex-wrap: wrap; gap: var(--space-1) var(--space-4); font: 400 var(--step--1) / 1.4 var(--font-mono); color: var(--muted); }
+</style>

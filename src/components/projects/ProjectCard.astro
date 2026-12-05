@@ -1,0 +1,55 @@
+---
+import type { CollectionEntry } from 'astro:content';
+import Flow from './Flow.astro';
+
+interface Props { project: CollectionEntry<'projects'> }
+const { project } = Astro.props;
+const { title, company, period, summary, metrics, stack, flow } = project.data;
+const href = `/projects/${project.id}`;
+---
+
+<article class="card">
+  <p class="meta">{company} · {period}</p>
+  <h3 class="title" style={`view-transition-name: proj-${project.id}`}>
+    <a href={href}>{title}</a>
+  </h3>
+  <p class="summary">{summary}</p>
+  <Flow flow={flow} compact />
+  <dl class="metrics">
+    {metrics.slice(0, 2).map((m) => (
+      <div><dt class="visually-hidden">{m.label}</dt><dd><b>{m.value}</b> {m.label}</dd></div>
+    ))}
+  </dl>
+  <ul class="stack" aria-label="Stack">{stack.slice(0, 4).map((s) => <li>{s}</li>)}</ul>
+  <span class="more" aria-hidden="true">Read the case study →</span>
+</article>
+
+<style>
+  .card {
+    position: relative;
+    display: flex; flex-direction: column; gap: var(--space-3);
+    padding: var(--space-5);
+    border: 1px solid var(--line); border-radius: var(--radius-card);
+    background: var(--surface);
+    transition: border-color var(--dur-2) var(--ease-out), transform var(--dur-2) var(--ease-out), box-shadow var(--dur-2) var(--ease-out);
+  }
+  .card:hover { border-color: var(--muted); }
+  @media (prefers-reduced-motion: no-preference) {
+    .card:hover { transform: translateY(-2px); box-shadow: var(--shadow-raised); }
+  }
+  .card:has(a:focus-visible) { outline: 2px solid var(--accent); outline-offset: 2px; }
+  .meta { margin: 0; font: 400 var(--step--1) / 1.3 var(--font-mono); color: var(--muted); }
+  .title { margin: 0; font-size: var(--step-1); line-height: 1.25; }
+  .title a { color: var(--text); text-decoration: none; }
+  /* whole card is the link target (Fitts), one tab stop */
+  .title a::after { content: ''; position: absolute; inset: 0; border-radius: inherit; }
+  .title a:focus-visible { outline: none; }
+  .summary { margin: 0; color: var(--muted); font-size: var(--step--1); line-height: 1.55; }
+  .card :global(.mini) { margin: var(--space-2) 0 var(--space-4); }
+  .metrics { display: flex; flex-wrap: wrap; gap: var(--space-1) var(--space-5); margin: 0; font-size: var(--step--1); }
+  .metrics dd { margin: 0; color: var(--muted); }
+  .metrics b { font: 600 var(--step-0) / 1 var(--font-mono); color: var(--text); }
+  .stack { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 6px; }
+  .stack li { font: 400 0.72rem / 1 var(--font-mono); padding: 5px 8px; border: 1px solid var(--line); border-radius: var(--radius-pill); color: var(--muted); }
+  .more { margin-top: auto; padding-top: var(--space-2); font-size: var(--step--1); font-weight: 600; color: var(--accent); }
+</style>

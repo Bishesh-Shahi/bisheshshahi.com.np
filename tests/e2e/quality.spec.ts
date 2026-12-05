@@ -2,7 +2,7 @@ import { test, expect } from '@playwright/test';
 import AxeBuilder from '@axe-core/playwright';
 
 /** Pages checked for console errors and accessibility. Add pages here as they're built. */
-export const PAGES = ['/', '/resume'];
+export const PAGES = ['/', '/resume', '/projects/claims-lakehouse', '/projects/rag-retrieval'];
 
 for (const path of PAGES) {
   for (const scheme of ['light', 'dark'] as const) {

@@ -1,5 +1,6 @@
 import { defineCollection } from 'astro:content';
-import { file } from 'astro/loaders';
+import { file, glob } from 'astro/loaders';
+import { githubLoader } from './loaders/github';
 import { z } from 'astro/zod';
 
 const month = z.string().regex(/^\d{4}-\d{2}$/, 'Use YYYY-MM');
@@ -39,4 +40,43 @@ const skills = defineCollection({
   }),
 });
 
-export const collections = { experience, impact, skills };
+const tier = z.enum(['source', 'bronze', 'silver', 'gold', 'sink']);
+
+/** Case studies: one Markdown file each in src/content/projects/ */
+const projects = defineCollection({
+  loader: glob({ pattern: '*.md', base: 'src/content/projects' }),
+  schema: z.object({
+    title: z.string(),
+    company: z.string(),
+    period: z.string(),
+    order: z.number(),
+    summary: z.string(),
+    metrics: z.array(z.object({ value: z.string(), label: z.string() })).max(4),
+    stack: z.array(z.string()),
+    flow: z.array(z.object({ label: z.string(), tier, nodes: z.array(z.string()) })).min(2),
+    band: z.object({ label: z.string(), items: z.array(z.string()) }).optional(),
+    draft: z.boolean().default(false),
+  }),
+});
+
+/** Open-source repos, fetched from GitHub at build time (src/config/github.ts) */
+const repos = defineCollection({
+  loader: githubLoader(),
+  schema: z.object({
+    name: z.string(),
+    description: z.string(),
+    url: z.string().url(),
+    homepage: z.string(),
+    language: z.string(),
+    stars: z.number(),
+    pushedAt: z.string(),
+    topics: z.array(z.string()),
+    pinned: z.boolean(),
+    defaultBranch: z.string(),
+    image: z.string(),
+    hasReadme: z.boolean(),
+    fetchedAt: z.string(),
+  }),
+});
+
+export const collections = { experience, impact, skills, projects, repos };
