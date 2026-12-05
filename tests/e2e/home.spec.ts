@@ -1,0 +1,49 @@
+import { test, expect } from '@playwright/test';
+
+test('git-log: newest role open by default, others expand with keyboard', async ({ page }) => {
+  await page.goto('/#work');
+  const commits = page.locator('.gitlog > li details');
+  await expect(commits.first()).toHaveAttribute('open', '');
+  await expect(commits.first()).toContainText('Innovaccer');
+  const second = commits.nth(1);
+  await expect(second).not.toHaveAttribute('open', '');
+  await second.locator('summary').focus();
+  await page.keyboard.press('Enter');
+  await expect(second).toHaveAttribute('open', '');
+  await expect(second).toContainText('30+ legacy ETL workflows');
+});
+
+test('experience is in resume order, newest first', async ({ page }) => {
+  await page.goto('/');
+  const companies = await page.locator('.gitlog .company').allTextContents();
+  expect(companies).toEqual(['Innovaccer', 'Travelers', 'Bank OZK', 'Cedar Gate Technologies', 'Winona State University']);
+});
+
+test('impact numbers are readable without JS and with reduced motion', async ({ browser }) => {
+  const ctx = await browser.newContext({ reducedMotion: 'reduce', javaScriptEnabled: false });
+  const page = await ctx.newPage();
+  await page.goto('/');
+  const nums = await page.locator('.impact [data-countup]').allTextContents();
+  expect(nums).toEqual(['6 yrs', '~5M/day', '~40%', '~35%', '300+']);
+  await ctx.close();
+});
+
+test('copy email: copies and announces it', async ({ page, context }) => {
+  await context.grantPermissions(['clipboard-read', 'clipboard-write']);
+  await page.goto('/#contact');
+  await page.getByRole('button', { name: 'Copy email' }).click();
+  await expect(page.locator('[data-copy-status]')).toHaveText('Email address copied to clipboard');
+  expect(await page.evaluate(() => navigator.clipboard.readText())).toBe('bisheshshahi921@gmail.com');
+});
+
+test('résumé page: content present, no phone, prints to PDF', async ({ page }) => {
+  await page.goto('/resume');
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Bishesh Shahi');
+  await expect(page.getByRole('heading', { name: 'Experience' })).toBeVisible();
+  const text = await page.locator('main').innerText();
+  expect(text).not.toMatch(/\(\d{3}\)\s?\d{3}-\d{4}|\d{3}-\d{3}-\d{4}/);
+  await page.emulateMedia({ media: 'print' });
+  await expect(page.locator('.site-header')).toBeHidden();
+  const pdf = await page.pdf({ format: 'Letter' });
+  expect(pdf.byteLength).toBeGreaterThan(10_000);
+});

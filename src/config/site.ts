@@ -7,6 +7,10 @@ export const site = {
   title: 'Bishesh Shahi · Data Engineer',
   description:
     'Data engineer building lakehouse, streaming and AI-ready data platforms for healthcare, insurance and banking.',
+  /** Résumé summary paragraph (shown on /resume). */
+  summary:
+    'Data Engineer with 6 years building governed batch, streaming and AI-ready data platforms across healthcare, insurance and banking using Databricks, Snowflake, Spark, dbt and Airflow. Led a Spark migration of 30+ legacy ETL workflows, cutting processing time ~40%; built feature and vector pipelines for ML and LLM applications; designed HIPAA- and AML/KYC-compliant access controls; and mentor engineers on Spark, SQL and data-modeling standards.',
+  headline: 'Data Engineer · Lakehouse, Streaming & AI-Ready Data Platforms · Healthcare · Insurance · Banking',
   url: 'https://www.bisheshshahi.com.np',
   email: 'bisheshshahi921@gmail.com',
   location: 'Fort Worth, TX',

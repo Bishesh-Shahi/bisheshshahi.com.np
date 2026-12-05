@@ -23,6 +23,7 @@ export function getStaticItems(): CommandItem[] {
     { id: 'projects', label: 'Projects', group: 'Sections', href: '/#projects', keywords: ['case studies', 'github', 'portfolio'] },
     { id: 'writing', label: 'Writing (blog)', group: 'Sections', href: '/blog', keywords: ['blog', 'posts', 'articles', 'medium'] },
     { id: 'research', label: 'Research', group: 'Sections', href: '/#research', keywords: ['publications', 'papers', 'scholar'] },
+    { id: 'toolbox', label: 'Toolbox (skills)', group: 'Sections', href: '/#toolbox', keywords: ['skills', 'stack', 'tools', 'spark', 'databricks', 'snowflake', 'dbt', 'airflow'] },
     { id: 'contact', label: 'Contact', group: 'Sections', href: '/#contact', keywords: ['email', 'hire', 'reach'] },
     { id: 'resume', label: 'Résumé', group: 'Actions', href: '/resume', keywords: ['resume', 'cv'] },
     {

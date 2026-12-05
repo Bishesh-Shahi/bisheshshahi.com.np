@@ -1,38 +1,46 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
-import { site } from '../config/site';
-// Phase 0 placeholder. Real sections arrive in phases 1–6.
-const sections = [
-  { id: 'work', title: 'Work' },
-  { id: 'projects', title: 'Projects' },
-  { id: 'writing', title: 'Writing' },
-  { id: 'research', title: 'Research' },
-  { id: 'contact', title: 'Contact' },
-];
+import Section from '../components/Section.astro';
+import Hero from '../components/home/Hero.astro';
+import Impact from '../components/home/Impact.astro';
+import GitLog from '../components/home/GitLog.astro';
+import Toolbox from '../components/home/Toolbox.astro';
+import Contact from '../components/home/Contact.astro';
 ---
 
 <BaseLayout>
-  <section class="container hero">
-    <p class="eyebrow">Data engineer · {site.location}</p>
-    <h1>{site.name}</h1>
-    <p class="lead">{site.description}</p>
-    <div class="ctas">
-      <a class="btn btn--primary" href="#projects">See projects</a>
-      <a class="btn" href="/resume">Résumé</a>
-    </div>
-  </section>
-  {sections.map((s) => (
-    <section id={s.id} class="container placeholder reveal" aria-labelledby={`${s.id}-h`}>
-      <h2 id={`${s.id}-h`}>{s.title}</h2>
-      <p>Coming in a later build phase.</p>
-    </section>
-  ))}
+  <Hero />
+  <Impact />
+
+  <Section id="work" eyebrow="$ git log --graph" title="Where I've shipped" intro="Six years, four companies, three regulated industries. Open any commit for the details.">
+    <GitLog />
+  </Section>
+
+  <Section id="craft" eyebrow="Illustrative · synthetic data" title="How the work works">
+    <p class="placeholder-note">Two interactive demos land here in phase 3: hold-to-promote and redact-before-embed.</p>
+  </Section>
+
+  <Section id="projects" eyebrow="Case studies" title="Projects">
+    <p class="placeholder-note">Case studies and the GitHub section land here in phase 4.</p>
+  </Section>
+
+  <Section id="writing" eyebrow="Latest writing" title="Writing">
+    <p class="placeholder-note">The three newest posts land here in phase 6.</p>
+  </Section>
+
+  <Section id="research" eyebrow="Publications" title="Research">
+    <p class="placeholder-note">Publications land here in phase 5.</p>
+  </Section>
+
+  <Section id="toolbox" eyebrow="$ ls ~/toolbox" title="Toolbox" intro="Grouped by what they're for, with where I actually used them.">
+    <Toolbox />
+  </Section>
+
+  <Section id="contact" eyebrow="$ mail" title="Let's talk data platforms">
+    <Contact />
+  </Section>
 </BaseLayout>
 
 <style>
-  .hero { padding-block: var(--space-9) var(--space-8); }
-  .hero h1 { font-size: var(--step-5); }
-  .lead { font-size: var(--step-1); color: var(--muted); max-width: var(--measure-ui); }
-  .ctas { display: flex; flex-wrap: wrap; gap: var(--space-3); margin-top: var(--space-5); }
-  .placeholder { padding-block: var(--space-8); border-top: 1px solid var(--line); min-height: 40vh; }
+  .placeholder-note { color: var(--muted); font-family: var(--font-mono); font-size: var(--step--1); }
 </style>

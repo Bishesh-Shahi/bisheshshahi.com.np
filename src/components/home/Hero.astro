@@ -1,0 +1,75 @@
+---
+import { site } from '../../config/site';
+---
+
+<section class="hero" aria-labelledby="hero-title">
+  <div class="container hero-grid">
+    <div class="hero-copy">
+      <p class="eyebrow">Data engineer · {site.location}</p>
+      <h1 id="hero-title">{site.name}</h1>
+      <p class="lead">
+        I build lakehouse, streaming and AI-ready data platforms for healthcare, insurance and banking, so the data
+        arrives on time, is governed, and can be trusted.
+      </p>
+      <div class="ctas">
+        <a class="btn btn--primary" href="#projects">See projects</a>
+        <a class="btn" href="/resume">Résumé</a>
+      </div>
+    </div>
+
+    <!-- Phase 2 replaces this with the data-block portrait (3D + static fallback). Same box, so no layout shift. -->
+    <div class="hero-visual" data-hero-visual>
+      <slot name="visual">
+        <svg viewBox="0 0 400 440" role="img" aria-label="Illustration: scattered data blocks lining up into a grid">
+          {Array.from({ length: 14 }, (_, r) =>
+            Array.from({ length: 12 }, (_, c) => {
+              const stage = c < 4 ? 'bronze' : c < 8 ? 'silver' : 'gold';
+              const jitter = stage === 'bronze' ? ((r * 7 + c * 13) % 9) - 4 : 0;
+              const size = stage === 'gold' ? 18 : stage === 'silver' ? 16 : 10 + ((r + c) % 6);
+              return (
+                <rect
+                  x={c * 32 + 8 + jitter}
+                  y={r * 31 + 8 - jitter}
+                  width={size}
+                  height={size}
+                  rx="3"
+                  class={stage}
+                  opacity={stage === 'bronze' ? 0.55 : stage === 'silver' ? 0.75 : 1}
+                />
+              );
+            }),
+          )}
+        </svg>
+      </slot>
+      <p class="hero-caption" aria-hidden="true">bronze → silver → gold</p>
+    </div>
+  </div>
+</section>
+
+<style>
+  .hero { padding-block: var(--space-9) var(--space-8); overflow: clip; }
+  .hero-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.95fr);
+    gap: var(--space-7);
+    align-items: center;
+  }
+  h1 { font-size: var(--step-5); letter-spacing: -0.03em; margin-bottom: var(--space-5); }
+  .lead { font-size: var(--step-1); line-height: 1.5; color: var(--muted); max-width: 34ch; }
+  .ctas { display: flex; flex-wrap: wrap; gap: var(--space-3); margin-top: var(--space-6); }
+  .hero-visual { position: relative; aspect-ratio: 400 / 440; width: 100%; max-width: 480px; justify-self: end; }
+  .hero-visual svg { width: 100%; height: auto; }
+  .hero-visual :global(.bronze) { fill: var(--bronze); }
+  .hero-visual :global(.silver) { fill: var(--silver); }
+  .hero-visual :global(.gold) { fill: var(--gold); }
+  .hero-caption {
+    position: absolute; inset: auto 0 calc(-1 * var(--space-6)) 0;
+    margin: 0; text-align: center;
+    font: 400 var(--step--1) / 1 var(--font-mono); color: var(--muted);
+  }
+  @media (max-width: 860px) {
+    .hero { padding-block: var(--space-8) var(--space-8); }
+    .hero-grid { grid-template-columns: 1fr; }
+    .hero-visual { justify-self: center; max-width: min(78vw, 380px); }
+  }
+</style>

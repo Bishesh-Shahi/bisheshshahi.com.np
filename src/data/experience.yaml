@@ -1,0 +1,109 @@
+# Work history: the single source for the git-log timeline AND the /resume page.
+# Order = newest first. Every line comes from the resume; edit freely.
+# `summary` is the one-line "commit message"; `stat` is the short tag on the right.
+# `bullets[].tech` become chips. Wrap words in **double asterisks** to bold them.
+
+- id: innovaccer
+  kind: role
+  company: Innovaccer
+  role: Data Engineer
+  location: San Francisco, CA (Remote)
+  start: 2025-01
+  end: present
+  summary: Claims lakehouse, Bronze → Silver → Gold on Delta Live Tables, ~5M records/day
+  stat: +15 pipelines
+  bullets:
+    - text: Own the design of the claims lakehouse, automating Bronze → Silver → Gold with **Delta Live Tables (Spark Declarative Pipelines)** across 15+ pipelines (~5M records/day). It delivers curated Gold datasets for executive dashboards and regulatory reporting.
+      tech: [Databricks, Delta Live Tables, Delta Lake]
+    - text: Built the retrieval data layer for an internal **LLM / RAG** assistant. It parses, chunks and embeds payer policy and claims-rule documents into **Databricks Vector Search**, with incremental re-indexing and PHI redaction before embedding.
+      tech: [Vector Search, RAG, Embeddings]
+    - text: Published 50+ member and claims features to **Databricks Feature Store** with point-in-time correctness, giving data scientists reusable, versioned inputs for risk and payment-variance models tracked in **MLflow**.
+      tech: [Feature Store, MLflow]
+    - text: Keep 300+ claims and provider tables **HIPAA**-compliant with **Unity Catalog** role-based access, PHI masking, encryption, lineage and audit trails.
+      tech: [Unity Catalog, HIPAA, RBAC]
+    - text: Cut production incidents ~35% with 200+ automated **dbt and Great Expectations** checks, plus **Airflow** SLA monitoring and failure recovery.
+      tech: [dbt, Great Expectations, Airflow]
+    - text: Cut query time ~45% and compute cost ~25% for the daily claims dashboards and regulatory reports. I applied liquid clustering on service date and payer, Z-ordering and file compaction on **Delta Lake** tables, and right-sized **Databricks SQL** warehouses.
+      tech: [Delta Lake, Databricks SQL]
+    - text: Partnered with analytics, compliance and product stakeholders to agree one set of claims payment-variance metrics, then modeled 20+ fact and dimension tables as Gold **Delta Lake** data marts served through **Databricks SQL**.
+      tech: [Dimensional modeling, Databricks SQL]
+    - text: Mentor 3 junior engineers. I lead design and code reviews and wrote the team's Spark and SQL standards, which shortened new-source onboarding for 10+ ML-ready datasets.
+      tech: [Mentoring, Spark, SQL]
+
+- id: travelers
+  kind: role
+  company: Travelers
+  role: Data Engineer
+  location: Houston, TX (Remote)
+  start: 2023-09
+  end: 2024-12
+  summary: Migrated 30+ legacy ETL workflows to Spark on Glue/EMR, ~40% faster, zero reporting outages
+  stat: 30+ migrated
+  bullets:
+    - text: Led the migration of 30+ legacy ETL workflows to **Apache Spark on AWS Glue and EMR**. I wrote the migration plan, sequenced cutovers with downstream owners and ran parallel validation, cutting processing time ~40% with zero reporting outages.
+      tech: [Spark, AWS Glue, EMR]
+    - text: Delivered ~2M customer and system events/day to analytics in under 5 minutes with **Kafka (Amazon MSK) and Spark Streaming** pipelines in PySpark and Scala.
+      tech: [Kafka, MSK, Spark Streaming, Scala]
+    - text: Gave executives one trusted view of policy, claims and customer data by centralizing 12+ sources in **Snowflake** (Fivetran, S3) and building 60+ **dbt** models, gathering requirements directly with actuarial and claims leaders.
+      tech: [Snowflake, Fivetran, dbt]
+    - text: Reduced Snowflake credit usage ~20% by tuning warehouses and materialized views, writing **Snowpark UDFs** and moving large event tables to **Apache Iceberg** on S3.
+      tech: [Snowpark, Iceberg, S3]
+    - text: Prepared clean, de-duplicated claim-notes text and structured features as training and evaluation datasets for the data-science team's claims-triage NLP models.
+      tech: [NLP data, Python]
+    - text: Orchestrated 50+ **Airflow DAGs and AWS Step Functions** workflows ingesting from APIs, databases and cloud services on schedule.
+      tech: [Airflow, Step Functions]
+    - text: Cut deployment time from ~2 hours to ~20 minutes by containerizing jobs (**Docker, Kubernetes**) and automating releases with **Terraform, GitLab CI/CD and Pytest**.
+      tech: [Docker, Kubernetes, Terraform, GitLab CI/CD]
+
+- id: bank-ozk
+  kind: role
+  company: Bank OZK
+  role: Data Engineer
+  location: Little Rock, AR (Remote)
+  start: 2022-02
+  end: 2023-08
+  summary: ~3M transactions/day to risk teams, near-real-time ingestion, AML/KYC data masking
+  stat: 25+ AML/KYC sets
+  bullets:
+    - text: Supplied risk and portfolio teams with ~3M transactions and customer records/day through **PySpark, Hive and AWS Glue** pipelines and tuned Spark SQL.
+      tech: [PySpark, Hive, AWS Glue]
+    - text: Brought transaction data to analytics within ~10 minutes with near-real-time ingestion on **Kafka, Amazon Kinesis, Spark Streaming and AWS Lambda**.
+      tech: [Kafka, Kinesis, Lambda]
+    - text: Protected customer data in 25+ **AML and KYC** reporting datasets with **Snowflake RBAC and dynamic data masking**, working with compliance and audit to define who could see which fields.
+      tech: [Snowflake, RBAC, Data masking]
+    - text: Sustained 99%+ on-time delivery of daily risk and compliance data by monitoring Airflow, Step Functions, Glue and Lambda jobs with **CloudWatch** alarms.
+      tech: [CloudWatch, Airflow]
+    - text: Kept 15+ regulatory reports consistent with source systems using **Python and SQL** source-to-target reconciliation checks.
+      tech: [Python, SQL]
+    - text: Enabled secure data exchange between core banking systems and the cloud data platform by building and testing **REST APIs**.
+      tech: [REST APIs]
+
+- id: cedar-gate
+  kind: role
+  company: Cedar Gate Technologies
+  role: Data Engineer
+  location: Kathmandu, Nepal (Remote)
+  start: 2020-12
+  end: 2021-12
+  summary: Azure Data Factory pipelines loading 8+ healthcare sources into Snowflake daily
+  stat: ~10 h/week saved
+  bullets:
+    - text: Saved ~10 hours/week of manual extracts by building **Azure Data Factory** pipelines that loaded 8+ SQL Server and on-prem healthcare sources into **Snowflake** daily.
+      tech: [Azure Data Factory, Snowflake, SQL Server]
+    - text: Made legacy HDFS/Hive data usable for analytics by ingesting it with **Sqoop** and transforming it into clean, reporting-ready tables.
+      tech: [Sqoop, Hive, HDFS]
+    - text: Caught data errors before they reached reports with row-count, null and source-to-target reconciliation checks and pipeline failure alerts.
+      tech: [Data quality]
+    - text: Supported healthcare reporting by modeling Snowflake tables in **Erwin** under role-based access, metadata documentation and audit standards.
+      tech: [Erwin, Snowflake]
+
+- id: education
+  kind: education
+  company: Winona State University
+  role: B.S. Computer Science
+  location: Winona, MN
+  start: 2025-12
+  end: 2025-12
+  summary: Bachelor of Science in Computer Science
+  stat: Dec 2025
+  bullets: []

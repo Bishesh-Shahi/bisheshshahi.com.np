@@ -1,0 +1,139 @@
+---
+import { getOrdered } from '../lib/ordered';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { site } from '../config/site';
+import { formatRange, inlineBold } from '../lib/format';
+import pubs from '../data/publications.json';
+
+const experience = await getOrdered('experience', 'src/data/experience.yaml');
+const roles = experience.filter((e) => e.data.kind === 'role');
+const education = experience.filter((e) => e.data.kind === 'education');
+const skills = await getOrdered('skills', 'src/data/skills.yaml');
+const host = (u: string) => u.replace(/^https?:\/\/(www\.)?/, '');
+---
+
+<BaseLayout title="Résumé" description={`Résumé of ${site.name}: ${site.headline}`}>
+  <article class="resume container">
+    <div class="actions no-print">
+      <p class="eyebrow">Résumé</p>
+      <button type="button" class="btn" data-print>Save as PDF / print</button>
+    </div>
+
+    <header class="r-head">
+      <h1>{site.name}</h1>
+      <p class="headline">{site.headline}</p>
+      <ul class="contact-line" aria-label="Contact">
+        <li>{site.location}</li>
+        <li><a href={`mailto:${site.email}`}>{site.email}</a></li>
+        <li><a href={site.links.linkedin}>{host(site.links.linkedin)}</a></li>
+        <li><a href={site.links.github}>{host(site.links.github)}</a></li>
+        <li>{site.availability}</li>
+      </ul>
+    </header>
+
+    <section aria-labelledby="r-summary">
+      <h2 id="r-summary">Summary</h2>
+      <p>{site.summary}</p>
+    </section>
+
+    <section aria-labelledby="r-skills">
+      <h2 id="r-skills">Skills</h2>
+      <dl class="skills">
+        {skills.map(({ data }) => (
+          <div><dt>{data.group}</dt><dd>{data.items.join(', ')}</dd></div>
+        ))}
+      </dl>
+    </section>
+
+    <section aria-labelledby="r-exp">
+      <h2 id="r-exp">Experience</h2>
+      {roles.map(({ data }) => (
+        <div class="role">
+          <div class="role-head">
+            <h3>{data.company} <span class="sep">|</span> <span class="title">{data.role}</span></h3>
+            <p class="dates">{formatRange(data.start, data.end)}</p>
+          </div>
+          <p class="loc">{data.location}</p>
+          <ul>{data.bullets.map((b) => <li set:html={inlineBold(b.text)} />)}</ul>
+        </div>
+      ))}
+    </section>
+
+    <section aria-labelledby="r-edu">
+      <h2 id="r-edu">Education</h2>
+      {education.map(({ data }) => (
+        <div class="role-head">
+          <p><strong>{data.role === 'B.S. Computer Science' ? 'Bachelor of Science in Computer Science' : data.role}</strong> — {data.company}, {data.location}</p>
+          <p class="dates">{formatRange(data.start, data.end)}</p>
+        </div>
+      ))}
+    </section>
+
+    <section aria-labelledby="r-pubs">
+      <h2 id="r-pubs">Publications</h2>
+      <ul class="pubs">
+        {pubs.publications.map((p) => (
+          <li><a href={p.url}>{p.title}</a>. {p.authors}. {p.venue ? `${p.venue}, ` : ''}{p.year}.</li>
+        ))}
+      </ul>
+    </section>
+  </article>
+</BaseLayout>
+
+<script>
+  document.querySelector('[data-print]')?.addEventListener('click', () => window.print());
+</script>
+
+<style>
+  .resume { max-width: 860px; padding-block: var(--space-8); }
+  .actions { display: flex; justify-content: space-between; align-items: center; margin-bottom: var(--space-6); }
+  .actions .eyebrow { margin: 0; }
+  .r-head { border-bottom: 2px solid var(--text); padding-bottom: var(--space-4); margin-bottom: var(--space-5); }
+  h1 { font-size: var(--step-4); margin-bottom: var(--space-2); }
+  .headline { color: var(--muted); margin-bottom: var(--space-3); }
+  .contact-line { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: var(--space-1) var(--space-4); font-size: var(--step--1); }
+  .contact-line a { display: inline-flex; align-items: center; min-height: var(--target); }
+  .contact-line li { display: flex; align-items: center; min-height: var(--target); }
+  section { margin-bottom: var(--space-6); }
+  h2 {
+    font: 600 var(--step--1) / 1 var(--font-mono);
+    letter-spacing: 0.06em; text-transform: uppercase;
+    color: var(--accent);
+    border-bottom: 1px solid var(--line);
+    padding-bottom: var(--space-2);
+    margin-bottom: var(--space-4);
+  }
+  .skills { margin: 0; display: grid; gap: var(--space-2); }
+  .skills div { display: grid; grid-template-columns: 220px 1fr; gap: var(--space-4); }
+  dt { font-weight: 600; }
+  dd { margin: 0; }
+  .role { margin-bottom: var(--space-5); }
+  .role-head { display: flex; justify-content: space-between; gap: var(--space-4); align-items: baseline; }
+  .role-head p { margin: 0; }
+  h3 { font-size: var(--step-0); margin: 0; }
+  .title { font-weight: 400; }
+  .sep { color: var(--muted); font-weight: 400; }
+  .dates { font-weight: 600; white-space: nowrap; font-size: var(--step--1); }
+  .loc { color: var(--muted); font-style: italic; font-size: var(--step--1); margin: 0 0 var(--space-2); }
+  .role ul, .pubs { margin: 0; padding-left: 1.2em; display: grid; gap: var(--space-2); }
+  .role :global(strong) { font-weight: 600; }
+  .pubs { font-size: var(--step--1); }
+  @media (max-width: 600px) {
+    .skills div { grid-template-columns: 1fr; gap: 0; }
+    .role-head { flex-direction: column; gap: 0; }
+  }
+
+  @media print {
+    :global(.site-header), :global(.site-footer), :global(.skip), :global(dialog), .no-print { display: none !important; }
+    :global(html), :global(body) { background: #fff !important; color: #000 !important; font-size: 10pt; }
+    .resume { padding: 0; max-width: none; }
+    h1 { font-size: 20pt; }
+    h2 { color: #1F3A6B; border-color: #1F3A6B; }
+    a { color: inherit; text-decoration: none; }
+    .contact-line a, .contact-line li { min-height: 0; }
+    section { margin-bottom: 10pt; break-inside: auto; }
+    .role { break-inside: avoid-page; margin-bottom: 8pt; }
+    .headline, .loc, .sep { color: #444; }
+  }
+  @page { margin: 14mm 14mm; }
+</style>

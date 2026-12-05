@@ -1,0 +1,39 @@
+---
+interface Props { value: string; label?: string }
+const { value, label = 'Copy' } = Astro.props;
+---
+
+<button type="button" class="btn copy-btn" data-copy={value}>
+  <span class="copy-idle">{label}</span>
+  <span class="copy-done" aria-hidden="true">Copied ✓</span>
+</button>
+<span class="visually-hidden" role="status" aria-live="polite" data-copy-status></span>
+
+<script>
+  document.querySelectorAll<HTMLButtonElement>('[data-copy]').forEach((btn) => {
+    const status = btn.nextElementSibling as HTMLElement | null;
+    let timer: number | undefined;
+    btn.addEventListener('click', async () => {
+      try {
+        await navigator.clipboard.writeText(btn.dataset.copy ?? '');
+        btn.classList.add('is-done');
+        if (status) status.textContent = 'Email address copied to clipboard';
+      } catch {
+        if (status) status.textContent = 'Copy failed. Select the address and copy it manually.';
+      }
+      clearTimeout(timer);
+      timer = window.setTimeout(() => {
+        btn.classList.remove('is-done');
+        if (status) status.textContent = '';
+      }, 1800);
+    });
+  });
+</script>
+
+<style>
+  .copy-btn { display: inline-grid; }
+  .copy-idle, .copy-done { grid-area: 1 / 1; transition: opacity var(--dur-2) var(--ease-out), transform var(--dur-2) var(--ease-out); }
+  .copy-done { opacity: 0; transform: translateY(6px); color: var(--accent); }
+  .copy-btn:global(.is-done) .copy-idle { opacity: 0; transform: translateY(-6px); }
+  .copy-btn:global(.is-done) .copy-done { opacity: 1; transform: none; }
+</style>

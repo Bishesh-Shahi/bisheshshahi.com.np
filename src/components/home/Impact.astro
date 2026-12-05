@@ -1,0 +1,78 @@
+---
+import { getOrdered } from '../../lib/ordered';
+const stats = await getOrdered('impact', 'src/data/impact.yaml');
+---
+
+<section class="impact" aria-labelledby="impact-title">
+  <div class="container">
+    <h2 id="impact-title" class="visually-hidden">Impact in numbers</h2>
+    <ul class="stats">
+      {stats.map(({ data, id }) => {
+        const text = `${data.prefix}${data.value}${data.suffix}`;
+        return (
+          <li class="stat" data-stat={id}>
+            <p class="num">
+              <span class="visually-hidden">{text}</span>
+              <span aria-hidden="true" data-countup={data.value} data-prefix={data.prefix} data-suffix={data.suffix}>{text}</span>
+            </p>
+            <p class="label">{data.label}</p>
+          </li>
+        );
+      })}
+    </ul>
+    <p class="source-note">Every number here comes straight from my <a href="/resume">résumé</a>.</p>
+  </div>
+</section>
+
+<script>
+  // Count up once when visible. The real number is already in the DOM (and in the visually-hidden copy),
+  // so nothing depends on this script; reduced motion skips it entirely.
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const els = document.querySelectorAll<HTMLElement>('[data-countup]');
+  if (!reduce && 'IntersectionObserver' in window) {
+    const DURATION = 600; // --dur-4
+    const easeOut = (t: number) => 1 - Math.pow(1 - t, 3);
+    const run = (el: HTMLElement) => {
+      const target = Number(el.dataset.countup);
+      const { prefix = '', suffix = '' } = el.dataset;
+      const t0 = performance.now();
+      const tick = (now: number) => {
+        const t = Math.min(1, (now - t0) / DURATION);
+        el.textContent = `${prefix}${Math.round(target * easeOut(t))}${suffix}`;
+        if (t < 1) requestAnimationFrame(tick);
+      };
+      requestAnimationFrame(tick);
+    };
+    const io = new IntersectionObserver(
+      (entries) => entries.forEach((e) => {
+        if (e.isIntersecting) { run(e.target as HTMLElement); io.unobserve(e.target); }
+      }),
+      { threshold: 0.6 },
+    );
+    els.forEach((el) => io.observe(el));
+  }
+</script>
+
+<style>
+  .impact { padding-block: var(--space-7) var(--space-8); }
+  .stats {
+    list-style: none; margin: 0; padding: 0;
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: var(--space-5);
+  }
+  .stat { border-top: 1px solid var(--text); padding-top: var(--space-4); }
+  .num {
+    margin: 0 0 var(--space-2);
+    font: 600 var(--step-3) / 1 var(--font-mono);
+    font-variant-numeric: tabular-nums;
+    letter-spacing: -0.02em;
+    min-width: 5ch; /* reserve width so counting never shifts layout */
+  }
+  .label { margin: 0; color: var(--muted); font-size: var(--step--1); line-height: 1.45; max-width: 24ch; }
+  .source-note { margin: var(--space-6) 0 0; font-size: var(--step--1); color: var(--muted); }
+  @media (max-width: 900px) {
+    .stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .stat:last-child { grid-column: 1 / -1; }
+  }
+</style>
