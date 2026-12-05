@@ -15,7 +15,6 @@ const host = (u: string) => u.replace(/^https?:\/\/(www\.)?/, '');
 <BaseLayout title="Résumé" description={`Résumé of ${site.name}: ${site.headline}`}>
   <article class="resume container">
     <div class="actions no-print">
-      <p class="eyebrow">Résumé</p>
       <button type="button" class="btn" data-print>Save as PDF / print</button>
     </div>
 
@@ -86,8 +85,7 @@ const host = (u: string) => u.replace(/^https?:\/\/(www\.)?/, '');
 
 <style>
   .resume { max-width: 860px; padding-block: var(--space-8); }
-  .actions { display: flex; justify-content: space-between; align-items: center; margin-bottom: var(--space-6); }
-  .actions .eyebrow { margin: 0; }
+  .actions { display: flex; justify-content: flex-end; align-items: center; margin-bottom: var(--space-6); }
   .r-head { border-bottom: 2px solid var(--text); padding-bottom: var(--space-4); margin-bottom: var(--space-5); }
   h1 { font-size: var(--step-4); margin-bottom: var(--space-2); }
   .headline { color: var(--muted); margin-bottom: var(--space-3); }
@@ -96,9 +94,8 @@ const host = (u: string) => u.replace(/^https?:\/\/(www\.)?/, '');
   .contact-line li { display: flex; align-items: center; min-height: var(--target); }
   section { margin-bottom: var(--space-6); }
   h2 {
-    font: 600 var(--step--1) / 1 var(--font-mono);
-    letter-spacing: 0.06em; text-transform: uppercase;
-    color: var(--accent);
+    font: 650 var(--step-0) / 1.2 var(--font-sans);
+    color: var(--text);
     border-bottom: 1px solid var(--line);
     padding-bottom: var(--space-2);
     margin-bottom: var(--space-4);

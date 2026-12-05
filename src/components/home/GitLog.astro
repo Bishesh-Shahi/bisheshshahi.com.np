@@ -26,7 +26,7 @@ const entries = await getOrdered('experience', 'src/data/experience.yaml');
               </span>
               <span class="line2">
                 <span class="summary">{data.summary}</span>
-                <span class="meta">{range} · {data.location}</span>
+                <span class="meta">{range}</span><span class="meta">{data.location}</span>
               </span>
               <span class="toggle" aria-hidden="true"></span>
             </summary>
@@ -38,9 +38,7 @@ const entries = await getOrdered('experience', 'src/data/experience.yaml');
                     <div>
                       <p set:html={inlineBold(b.text)} />
                       {b.tech.length > 0 && (
-                        <ul class="chips" aria-label="Tools">
-                          {b.tech.map((t) => <li>{t}</li>)}
-                        </ul>
+                        <p class="tools"><span class="visually-hidden">Tools: </span>{b.tech.join(", ")}</p>
                       )}
                     </div>
                   </li>
@@ -54,10 +52,10 @@ const entries = await getOrdered('experience', 'src/data/experience.yaml');
               <code class="hash">{commitHash(id)}</code>
               <span class="branch">({branch})</span>
               <span class="role">{data.role}</span>
-              <span class="at">·</span>
+              <span class="at">at</span>
               <span class="company">{data.company}</span>
             </span>
-            <span class="line2"><span class="meta">{range} · {data.location}</span></span>
+            <span class="line2"><span class="meta">{range}</span><span class="meta">{data.location}</span></span>
           </div>
         )}
       </li>
@@ -103,14 +101,15 @@ const entries = await getOrdered('experience', 'src/data/experience.yaml');
   summary:hover { background: var(--surface); }
   .line1 { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 var(--space-2); }
   .line2 { grid-column: 1; display: flex; flex-wrap: wrap; gap: 0 var(--space-3); }
-  .hash { font: 500 var(--step--1) / 1.6 var(--font-mono); color: var(--accent); }
+  .hash { font: 500 var(--step--1) / 1.6 var(--font-mono); color: var(--muted); }
   .branch { font: 400 var(--step--1) / 1.6 var(--font-mono); color: var(--muted); }
   .role { font-weight: 700; }
   .at { color: var(--muted); }
   .company { font-weight: 700; }
   .stat {
     margin-left: auto;
-    font: 500 var(--step--1) / 1.6 var(--font-mono);
+    font: 550 var(--step--1) / 1.6 var(--font-sans);
+    font-variant-numeric: tabular-nums;
     color: var(--gold);
   }
   .summary { color: var(--text); }
@@ -143,17 +142,10 @@ const entries = await getOrdered('experience', 'src/data/experience.yaml');
   }
   .changes { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--space-4); max-width: var(--measure); }
   .changes > li { display: grid; grid-template-columns: 16px 1fr; gap: var(--space-3); }
-  .plus { font: 600 var(--step-0) / 1.6 var(--font-mono); color: var(--accent); }
+  .plus { font: 600 var(--step-0) / 1.6 var(--font-mono); color: var(--gold); }
   .changes p { margin: 0 0 var(--space-2); }
   .changes :global(strong) { font-weight: 600; }
-  .chips { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: var(--space-1); }
-  .chips li {
-    font: 400 12px / 1 var(--font-mono);
-    padding: 5px 8px;
-    border: 1px solid var(--line);
-    border-radius: var(--radius-pill);
-    color: var(--muted);
-  }
+  .tools { margin: 0; font-size: var(--step--1); color: var(--muted); }
   @media (max-width: 600px) {
     .commit { padding-left: 36px; }
     .gitlog { --rail: 9px; }

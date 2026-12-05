@@ -101,13 +101,13 @@ const fetchedAt = repos[0]?.data.fetchedAt ?? '';
   .oss-all { display: inline-flex; align-items: center; min-height: var(--target); }
   .empty {
     margin: 0; padding: var(--space-5); border: 1px dashed var(--line); border-radius: var(--radius-card);
-    color: var(--muted); font-family: var(--font-mono); font-size: var(--step--1);
+    color: var(--muted); font-size: var(--step--1);
   }
   .filters { display: flex; flex-wrap: wrap; gap: var(--space-2); margin-bottom: var(--space-4); }
   .filters button {
-    min-height: var(--target); padding: 0 var(--space-4); border-radius: var(--radius-pill);
+    min-height: var(--target); padding: 0 var(--space-4); border-radius: var(--radius-control);
     border: 1px solid var(--line); background: transparent; color: var(--muted);
-    font: 400 var(--step--1) / 1 var(--font-mono); cursor: pointer;
+    font: 450 var(--step--1) / 1 var(--font-sans); cursor: pointer;
   }
   .filters button[aria-pressed='true'] { color: var(--text); border-color: var(--text); }
   .repos { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--space-4); }

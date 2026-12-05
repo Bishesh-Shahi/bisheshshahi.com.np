@@ -20,9 +20,8 @@ const { Content } = await render(repo);
 
 <BaseLayout title={r.name} description={r.description || `${r.name}, an open-source project by Bishesh Shahi.`}>
   <article class="oss-page container">
-    <nav aria-label="Breadcrumb"><a class="back" href="/#projects"><span aria-hidden="true">←</span> All projects</a></nav>
+    <nav aria-label="Breadcrumb"><a class="back" href="/#projects">All projects</a></nav>
     <header class="head">
-      <p class="eyebrow">Open source</p>
       <h1>{r.name}</h1>
       {r.description && <p class="lead">{r.description}</p>}
       <p class="facts">
@@ -46,7 +45,7 @@ const { Content } = await render(repo);
   .head { margin: var(--space-5) 0 var(--space-7); max-width: var(--measure-ui); }
   h1 { font-family: var(--font-mono); font-size: var(--step-4); letter-spacing: -0.02em; }
   .lead { font-size: var(--step-1); color: var(--muted); }
-  .facts { display: flex; flex-wrap: wrap; gap: var(--space-4); font: 400 var(--step--1) / 1.4 var(--font-mono); color: var(--muted); }
+  .facts { display: flex; flex-wrap: wrap; gap: var(--space-4); font-size: var(--step--1); line-height: 1.4; font-variant-numeric: tabular-nums; color: var(--muted); }
   .links { display: flex; flex-wrap: wrap; gap: var(--space-3); }
   .readme { padding-top: var(--space-6); border-top: 1px solid var(--line); }
   .fine { margin-top: var(--space-8); font-size: var(--step--1); color: var(--muted); }

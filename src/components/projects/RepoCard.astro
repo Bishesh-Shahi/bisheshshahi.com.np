@@ -14,7 +14,7 @@ const href = internal ? `/projects/oss/${r.name}` : r.url;
   {r.image && <img class="thumb" src={r.image} alt="" loading="lazy" decoding="async" width="320" height="180" />}
   <h3 class="name"><a href={href} {...(internal ? {} : { rel: 'noopener' })}>{r.name}{!internal && <span class="visually-hidden"> (on GitHub)</span>}</a></h3>
   {r.description && <p class="desc">{r.description}</p>}
-  {r.topics.length > 0 && <ul class="topics" aria-label="Topics">{r.topics.slice(0, 4).map((t) => <li>{t}</li>)}</ul>}
+  {r.topics.length > 0 && <p class="topics"><span class="visually-hidden">Topics: </span>{r.topics.slice(0, 4).join(", ")}</p>}
   <p class="facts">
     {r.language && <span>{r.language}</span>}
     <span><span aria-hidden="true">★</span> <span data-stars>{r.stars}</span><span class="visually-hidden"> stars</span></span>
@@ -32,7 +32,6 @@ const href = internal ? `/projects/oss/${r.name}` : r.url;
   .name a::after { content: ''; position: absolute; inset: 0; }
   .name a:focus-visible { outline: none; }
   .desc { margin: 0; font-size: var(--step--1); color: var(--muted); }
-  .topics { list-style: none; display: flex; flex-wrap: wrap; gap: 6px; margin: 0; padding: 0; }
-  .topics li { font: 400 0.72rem / 1 var(--font-mono); padding: 4px 7px; border-radius: var(--radius-pill); background: var(--surface); }
-  .facts { margin: auto 0 0; display: flex; flex-wrap: wrap; gap: var(--space-1) var(--space-4); font: 400 var(--step--1) / 1.4 var(--font-mono); color: var(--muted); }
+  .topics { margin: 0; font-size: var(--step--1); color: var(--muted); }
+  .facts { margin: auto 0 0; display: flex; flex-wrap: wrap; gap: var(--space-1) var(--space-4); font-size: var(--step--1); line-height: 1.4; font-variant-numeric: tabular-nums; color: var(--muted); }
 </style>

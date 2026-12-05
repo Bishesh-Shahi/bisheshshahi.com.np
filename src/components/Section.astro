@@ -2,18 +2,15 @@
 interface Props {
   id: string;
   title: string;
-  /** Small mono label above the title, e.g. "$ git log" */
-  eyebrow?: string;
   intro?: string;
   class?: string;
 }
-const { id, title, eyebrow, intro, class: cls } = Astro.props;
+const { id, title, intro, class: cls } = Astro.props;
 ---
 
-<section id={id} class:list={['section', 'reveal', cls]} aria-labelledby={`${id}-title`}>
+<section id={id} class:list={["section", cls]} aria-labelledby={`${id}-title`}>
   <div class="container">
     <header class="section-head">
-      {eyebrow && <p class="eyebrow">{eyebrow}</p>}
       <h2 id={`${id}-title`}>{title}</h2>
       {intro && <p class="intro">{intro}</p>}
       <slot name="head" />

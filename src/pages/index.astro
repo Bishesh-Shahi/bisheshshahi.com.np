@@ -15,13 +15,13 @@ import Projects from '../components/home/Projects.astro';
   <Hero />
   <Impact />
 
-  <Section id="work" eyebrow="$ git log --graph" title="Where I've shipped" intro="Six years, four companies, three regulated industries. Open any commit for the details.">
+  <Section id="work" title="Where I've shipped" intro="Six years, four companies, three regulated industries. Open any commit for the details.">
     <GitLog />
   </Section>
 
   <Section
     id="craft"
-    eyebrow="Illustrative · synthetic data"
+   
     title="How the work works"
     intro="Two small, hands-on versions of things I build at work. The data is made up; the ideas are the real ones."
   >
@@ -31,30 +31,30 @@ import Projects from '../components/home/Projects.astro';
 
   <Section
     id="projects"
-    eyebrow="Case studies"
+   
     title="Projects"
     intro="What I built at work, from the problem to the result. Open one for the architecture and my part in it."
   >
     <Projects />
   </Section>
 
-  <Section id="writing" eyebrow="Latest writing" title="Writing">
+  <Section id="writing" title="Writing">
     <p class="placeholder-note">The three newest posts land here in phase 6.</p>
   </Section>
 
-  <Section id="research" eyebrow="Publications" title="Research">
+  <Section id="research" title="Research">
     <p class="placeholder-note">Publications land here in phase 5.</p>
   </Section>
 
-  <Section id="toolbox" eyebrow="$ ls ~/toolbox" title="Toolbox" intro="Grouped by what they're for, with where I actually used them.">
+  <Section id="toolbox" title="Toolbox" intro="Grouped by what they're for, with where I actually used them.">
     <Toolbox />
   </Section>
 
-  <Section id="contact" eyebrow="$ mail" title="Let's talk data platforms">
+  <Section id="contact" title="Let's talk data platforms">
     <Contact />
   </Section>
 </BaseLayout>
 
 <style>
-  .placeholder-note { color: var(--muted); font-family: var(--font-mono); font-size: var(--step--1); }
+  .placeholder-note { color: var(--muted); font-size: var(--step--1); }
 </style>
