@@ -1,0 +1,63 @@
+/*
+  Shared look for the Craft demos. Progressive enhancement:
+  - without JS every stage view is shown, stacked, each with its own label
+  - with JS (.demo[data-ready]) only the active view shows and the controls appear
+*/
+.demo {
+  border: 1px solid var(--line);
+  border-radius: var(--radius-card);
+  background: var(--surface);
+  padding: clamp(var(--space-4), 3vw, var(--space-6));
+}
+.demo + .demo { margin-top: var(--space-7); }
+
+.demo-head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: var(--space-2) var(--space-5); margin-bottom: var(--space-5); }
+.demo-head h3 { margin: 0; font-size: var(--step-2); }
+.demo-lede { flex-basis: 100%; margin: 0; color: var(--muted); max-width: var(--measure-ui); }
+.demo-tag {
+  margin: 0; font: 500 var(--step--1) / 1 var(--font-mono); letter-spacing: 0.04em; text-transform: uppercase;
+  color: var(--muted); border: 1px dashed var(--line); border-radius: var(--radius-pill); padding: 6px 10px;
+}
+
+/* Stage views */
+.view + .view { margin-top: var(--space-6); }
+.view-label { margin: 0 0 var(--space-3); font: 500 var(--step--1) / 1.2 var(--font-mono); text-transform: uppercase; letter-spacing: 0.06em; color: var(--muted); }
+.demo[data-ready] .view { display: none; margin-top: 0; }
+.demo[data-ready] .view.is-active { display: block; }
+.demo[data-ready] .view-label { display: none; }
+.view-note { margin: var(--space-4) 0 0; max-width: var(--measure-ui); }
+
+.demo-controls { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-3); margin-top: var(--space-5); }
+.demo:not([data-ready]) .demo-controls { display: none; }
+
+/* Stepper (Bronze → Silver → Gold, or the redact stages) */
+.stepper { list-style: none; display: flex; flex-wrap: wrap; gap: var(--space-2); margin: 0 0 var(--space-5); padding: 0; font: 500 var(--step--1) / 1 var(--font-mono); }
+.demo:not([data-ready]) .stepper { display: none; }
+.stepper li { display: flex; align-items: center; gap: var(--space-2); color: var(--muted); }
+.stepper li + li::before { content: '→'; color: var(--line); }
+.stepper span { padding: 6px 10px; border-radius: var(--radius-pill); border: 1px solid transparent; transition: color var(--dur-2) var(--ease-out), border-color var(--dur-2) var(--ease-out); }
+.stepper [aria-current='step'] span { color: var(--text); border-color: currentColor; }
+.stepper [data-tier='bronze'][aria-current='step'] span { color: var(--bronze); }
+.stepper [data-tier='silver'][aria-current='step'] span { color: var(--silver); }
+.stepper [data-tier='gold'][aria-current='step'] span { color: var(--gold); }
+.stepper .done span { color: var(--text); }
+
+/* Data tables */
+.table-wrap { overflow-x: auto; border-radius: var(--radius-control); }
+.data-table { width: 100%; border-collapse: collapse; font: 400 var(--step--1) / 1.4 var(--font-mono); font-variant-numeric: tabular-nums; }
+.data-table caption { text-align: start; }
+.data-table th, .data-table td { text-align: start; padding: 8px 12px 8px 0; border-bottom: 1px solid var(--line); white-space: nowrap; }
+.data-table th { font-weight: 500; color: var(--muted); }
+.data-table .num { text-align: end; padding-right: 0; }
+.data-table tr.is-dropped td { color: var(--muted); text-decoration: line-through; }
+.cell-tag { display: inline-block; margin-inline-start: 0.6ch; padding: 1px 6px; border-radius: 4px; font-size: 0.85em; text-decoration: none; }
+.cell-tag--fixed { background: color-mix(in srgb, var(--silver) 16%, transparent); color: var(--text); }
+.cell-tag--flag { background: color-mix(in srgb, var(--accent) 18%, transparent); color: var(--text); }
+.cell-tag--dup { background: color-mix(in srgb, var(--muted) 16%, transparent); color: var(--text); }
+.raw-null { color: var(--accent); }
+
+@media (max-width: 480px) {
+  .data-table { font-size: 0.68rem; }
+  .data-table th, .data-table td { padding-right: 6px; }
+  .cell-tag { margin-inline-start: 0.4ch; padding: 1px 4px; }
+}

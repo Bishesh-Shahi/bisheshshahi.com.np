@@ -6,6 +6,8 @@ import Impact from '../components/home/Impact.astro';
 import GitLog from '../components/home/GitLog.astro';
 import Toolbox from '../components/home/Toolbox.astro';
 import Contact from '../components/home/Contact.astro';
+import PromoteDemo from '../components/craft/PromoteDemo.astro';
+import RedactDemo from '../components/craft/RedactDemo.astro';
 ---
 
 <BaseLayout>
@@ -16,8 +18,14 @@ import Contact from '../components/home/Contact.astro';
     <GitLog />
   </Section>
 
-  <Section id="craft" eyebrow="Illustrative · synthetic data" title="How the work works">
-    <p class="placeholder-note">Two interactive demos land here in phase 3: hold-to-promote and redact-before-embed.</p>
+  <Section
+    id="craft"
+    eyebrow="Illustrative · synthetic data"
+    title="How the work works"
+    intro="Two small, hands-on versions of things I build at work. The data is made up; the ideas are the real ones."
+  >
+    <PromoteDemo />
+    <RedactDemo />
   </Section>
 
   <Section id="projects" eyebrow="Case studies" title="Projects">

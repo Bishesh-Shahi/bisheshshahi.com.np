@@ -1,0 +1,162 @@
+---
+import '../../styles/demo.css';
+import { NOTE, detectPhi, mask, chunk, fakeEmbed, stageWhy, REDACT_STAGES, STAGE_LABEL } from '../../scripts/craft/redact';
+
+const spans = detectPhi(NOTE);
+const masked = mask(NOTE, spans);
+const chunks = chunk(masked).map((text) => ({ text, vec: fakeEmbed(text) }));
+const why = stageWhy(NOTE);
+
+// Split text into plain pieces and PHI spans for the detect view
+const pieces: ({ t: string } | { t: string; type: string })[] = [];
+let at = 0;
+for (const s of spans) {
+  if (s.start > at) pieces.push({ t: NOTE.slice(at, s.start) });
+  pieces.push({ t: s.text, type: s.type });
+  at = s.end;
+}
+pieces.push({ t: NOTE.slice(at) });
+
+// Masked text with the tokens styled
+const tokenised = masked.split(/(\[(?:NAME|DOB|MRN|DATE)\])/g);
+const isToken = (p: string) => /^\[(NAME|DOB|MRN|DATE)\]$/.test(p);
+---
+
+<article class="demo" data-redact aria-labelledby="redact-title">
+  <header class="demo-head">
+    <h3 id="redact-title">Redact before you embed</h3>
+    <p class="demo-tag">Synthetic data</p>
+    <p class="demo-lede">
+      Retrieval over clinical notes is useful, but a vector index is not a safe place for protected health
+      information. Drag through the stages a note goes through before it is indexed.
+    </p>
+  </header>
+
+  <ol class="stepper" aria-label="Redaction stage">
+    {REDACT_STAGES.map((s) => <li data-step-item><span>{STAGE_LABEL[s]}</span></li>)}
+  </ol>
+
+  <section class="view is-active" data-view="raw" data-label={STAGE_LABEL.raw} aria-labelledby="rv-raw">
+    <p class="view-label" id="rv-raw">{STAGE_LABEL.raw}</p>
+    <p class="note-text">{NOTE}</p>
+    <p class="view-note">{why.raw}</p>
+  </section>
+
+  <section class="view" data-view="detect" data-label={STAGE_LABEL.detect} aria-labelledby="rv-detect">
+    <p class="view-label" id="rv-detect">{STAGE_LABEL.detect}</p>
+    <p class="note-text">
+      {pieces.map((p) => ('type' in p ? <mark class="phi">{p.t}<span class="phi-type">{p.type}</span></mark> : p.t))}
+    </p>
+    <p class="view-note">{why.detect}</p>
+  </section>
+
+  <section class="view" data-view="mask" data-label={STAGE_LABEL.mask} aria-labelledby="rv-mask">
+    <p class="view-label" id="rv-mask">{STAGE_LABEL.mask}</p>
+    <p class="note-text">{tokenised.map((p) => (isToken(p) ? <span class="tok">{p}</span> : p))}</p>
+    <p class="view-note">{why.mask}</p>
+  </section>
+
+  <section class="view" data-view="embed" data-label={STAGE_LABEL.embed} aria-labelledby="rv-embed">
+    <p class="view-label" id="rv-embed">{STAGE_LABEL.embed}</p>
+    <ol class="chunks">
+      {chunks.map((c, i) => (
+        <li class="chunk">
+          <p class="chunk-text"><span class="chunk-id">chunk {i + 1}</span>{c.text.split(/(\[(?:NAME|DOB|MRN|DATE)\])/g).map((p) => (isToken(p) ? <span class="tok">{p}</span> : p))}</p>
+          <div class="vec" aria-hidden="true">
+            {c.vec.map((v, j) => <span class="bar" style={`--v:${v};--i:${j}`}></span>)}
+          </div>
+          <p class="vec-num">[{c.vec.slice(0, 4).map((v) => v.toFixed(2)).join(', ')}, …]</p>
+        </li>
+      ))}
+    </ol>
+    <p class="view-note">{why.embed}</p>
+  </section>
+
+  <p class="visually-hidden" aria-live="polite" data-live></p>
+
+  <div class="demo-controls slider">
+    <label class="slider-label" for="redact-range">Stage</label>
+    <input id="redact-range" type="range" min="0" max={REDACT_STAGES.length - 1} step="1" value="0" aria-valuetext={STAGE_LABEL.raw} data-range />
+    <div class="ticks" aria-hidden="true">
+      {REDACT_STAGES.map((s, i) => <button type="button" tabindex="-1" data-tick={i}>{STAGE_LABEL[s]}</button>)}
+    </div>
+  </div>
+  <p class="fineprint">Vectors are fake (a hash of the text), so the bars stay the same on every visit. Names are matched from a list; a real pipeline uses an NER model.</p>
+</article>
+
+<script>
+  import { createStageView } from '../../scripts/craft/stages';
+
+  const root = document.querySelector<HTMLElement>('[data-redact]');
+  if (root) {
+    const views = createStageView(root);
+    const range = root.querySelector<HTMLInputElement>('[data-range]')!;
+    const ticks = [...root.querySelectorAll<HTMLButtonElement>('[data-tick]')];
+    const labels = [...root.querySelectorAll<HTMLElement>('[data-view]')].map((v) => v.dataset.label ?? '');
+
+    const set = (i: number, announce = true) => {
+      range.value = String(i);
+      range.setAttribute('aria-valuetext', labels[i]);
+      ticks.forEach((t, j) => t.classList.toggle('is-on', j === i));
+      root.style.setProperty('--progress', String(i / (labels.length - 1)));
+      views.show(views.names[i], announce);
+    };
+    range.addEventListener('input', () => set(Number(range.value)));
+    ticks.forEach((t) => t.addEventListener('click', () => { set(Number(t.dataset.tick)); range.focus(); }));
+    set(0, false);
+  }
+</script>
+
+<style>
+  .note-text { font: 400 var(--step-0) / 1.75 var(--font-serif); max-width: var(--measure); margin: 0; }
+  .phi {
+    background: color-mix(in srgb, var(--accent) 16%, transparent);
+    color: inherit; border-radius: 3px; padding: 1px 3px;
+    box-shadow: inset 0 -2px 0 color-mix(in srgb, var(--accent) 60%, transparent);
+  }
+  .phi-type { font: 500 0.62em / 1 var(--font-mono); letter-spacing: 0.04em; margin-inline-start: 0.5ch; vertical-align: 0.3em; color: var(--muted); }
+  .tok {
+    font: 500 0.82em / 1 var(--font-mono); color: var(--text);
+    background: color-mix(in srgb, var(--silver) 18%, transparent); border-radius: 3px; padding: 2px 4px;
+  }
+
+  .chunks { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--space-4); }
+  .chunk { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-2) var(--space-5); align-items: center; padding-bottom: var(--space-4); border-bottom: 1px solid var(--line); }
+  .chunk-text { margin: 0; font-size: var(--step--1); line-height: 1.6; }
+  .chunk-id { display: block; font: 500 0.85em / 1.4 var(--font-mono); color: var(--muted); }
+  /* bars grow up (positive) or down (negative) from a centre line */
+  .vec {
+    position: relative; display: flex; align-items: flex-start; gap: 3px; height: 48px;
+    background: linear-gradient(var(--line), var(--line)) center / 100% 1px no-repeat;
+  }
+  .bar {
+    width: 7px; height: 24px; border-radius: 2px;
+    transform-origin: 50% 100%;
+    transform: scaleY(var(--v));
+    background: var(--gold);
+  }
+  .vec-num { grid-column: 1 / -1; margin: 0; font: 400 0.75rem / 1.2 var(--font-mono); color: var(--muted); }
+  @media (min-width: 700px) {
+    .chunk { grid-template-columns: minmax(0, 1fr) auto; }
+    .vec-num { grid-column: 2; text-align: end; }
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    :global(.demo[data-ready]) .bar { transition: transform var(--dur-4) var(--ease-out); transition-delay: calc(var(--i) * 25ms); }
+    /* bars grow in each time the view appears (it comes out of display:none) */
+    @starting-style { :global(.demo[data-ready]) .view.is-active .bar { transform: scaleY(0); } }
+  }
+
+  .slider { display: grid; grid-template-columns: auto 1fr; align-items: center; gap: var(--space-2) var(--space-4); }
+  .slider-label { font: 500 var(--step--1) / 1 var(--font-mono); color: var(--muted); }
+  input[type='range'] { width: 100%; height: var(--target); accent-color: var(--accent); margin: 0; cursor: pointer; }
+  .ticks { grid-column: 2; display: flex; justify-content: space-between; margin-top: calc(-1 * var(--space-2)); }
+  .ticks button {
+    min-height: var(--target); padding: 0 4px; border: 0; background: none; cursor: pointer;
+    font: 400 var(--step--1) / 1.2 var(--font-sans); color: var(--muted); text-align: center;
+  }
+  .ticks button:first-child { text-align: start; }
+  .ticks button:last-child { text-align: end; }
+  .ticks button.is-on { color: var(--text); font-weight: 600; }
+  .fineprint { margin: var(--space-4) 0 0; font-size: var(--step--1); color: var(--muted); max-width: var(--measure-ui); }
+</style>

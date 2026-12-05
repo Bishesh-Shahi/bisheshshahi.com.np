@@ -1,0 +1,225 @@
+---
+import '../../styles/demo.css';
+import { RAW_CLAIMS, toSilver, toGold, stageNotes, money, TIERS } from '../../scripts/craft/medallion';
+
+const silver = toSilver(RAW_CLAIMS);
+const gold = toGold(silver.rows);
+const notes = stageNotes(RAW_CLAIMS);
+const label = { bronze: 'Bronze', silver: 'Silver', gold: 'Gold' } as const;
+
+// Silver view shows the dropped duplicate in place (struck through) so you can see what left
+const seen = new Set<string>();
+const silverView = RAW_CLAIMS.map((r) => {
+  const dup = seen.has(r.claim_id);
+  seen.add(r.claim_id);
+  return dup ? { dup: true as const, raw: r } : { dup: false as const, row: silver.rows.find((s) => s.claim_id === r.claim_id)! };
+});
+---
+
+<article class="demo" data-promote aria-labelledby="promote-title">
+  <header class="demo-head">
+    <h3 id="promote-title">Hold to promote</h3>
+    <p class="demo-tag">Synthetic data</p>
+    <p class="demo-lede">
+      Six claim rows land in Bronze with the usual problems. Promote them through Silver to Gold to see what each layer
+      is for.
+    </p>
+  </header>
+
+  <ol class="stepper" aria-label="Medallion layer">
+    {TIERS.map((t) => <li data-step-item data-tier={t}><span>{label[t]}</span></li>)}
+  </ol>
+
+  <section class="view is-active" data-view="bronze" data-label="Bronze" aria-labelledby="pv-bronze">
+    <p class="view-label" id="pv-bronze">Bronze · raw</p>
+    <div class="table-wrap" tabindex="0" role="region" aria-label="Bronze table">
+      <table class="data-table">
+        <thead><tr><th scope="col">claim_id</th><th scope="col">payer</th><th scope="col">service_date</th><th scope="col" class="num">paid</th></tr></thead>
+        <tbody>
+          {RAW_CLAIMS.map((r) => (
+            <tr>
+              <td>{r.claim_id}</td><td>{r.payer}</td><td>"{r.service_date}"</td>
+              <td class="num">{r.paid === null ? <span class="raw-null">null</span> : `"${r.paid}"`}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+    <p class="view-note">{notes.bronze}</p>
+  </section>
+
+  <section class="view" data-view="silver" data-label="Silver" aria-labelledby="pv-silver">
+    <p class="view-label" id="pv-silver">Silver · cleaned</p>
+    <div class="table-wrap" tabindex="0" role="region" aria-label="Silver table">
+      <table class="data-table">
+        <thead><tr><th scope="col">claim_id</th><th scope="col">payer</th><th scope="col">service_date</th><th scope="col" class="num">paid</th></tr></thead>
+        <tbody>
+          {silverView.map((v) =>
+            v.dup ? (
+              <tr class="is-dropped">
+                <td>{v.raw.claim_id}</td><td>{v.raw.payer}</td><td>{v.raw.service_date}</td><td class="num"><span class="cell-tag cell-tag--dup">duplicate</span></td>
+              </tr>
+            ) : (
+              <tr>
+                <td>{v.row.claim_id}</td>
+                <td>{v.row.payer}</td>
+                <td>{v.row.service_date}{v.row.dateFixed && <span class="cell-tag cell-tag--fixed">fixed</span>}</td>
+                <td class="num">{v.row.paid === null ? <span class="cell-tag cell-tag--flag">flagged</span> : v.row.paid.toFixed(2)}</td>
+              </tr>
+            ),
+          )}
+        </tbody>
+      </table>
+    </div>
+    <p class="view-note">{notes.silver}</p>
+  </section>
+
+  <section class="view" data-view="gold" data-label="Gold" aria-labelledby="pv-gold">
+    <p class="view-label" id="pv-gold">Gold · business-ready</p>
+    <div class="table-wrap" tabindex="0" role="region" aria-label="Gold table">
+      <table class="data-table">
+        <thead><tr><th scope="col">payer</th><th scope="col" class="num">claims</th><th scope="col" class="num">paid_total</th><th scope="col" class="num">flagged</th></tr></thead>
+        <tbody>
+          {gold.map((g) => (
+            <tr><td>{g.payer}</td><td class="num">{g.claims}</td><td class="num">{money(g.paid)}</td><td class="num">{g.flagged}</td></tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+    <p class="view-note">{notes.gold}</p>
+  </section>
+
+  <p class="visually-hidden" aria-live="polite" data-live></p>
+
+  <div class="demo-controls">
+    <button type="button" class="btn btn--primary hold" data-hold aria-describedby="hold-hint">
+      <span class="hold-fill" aria-hidden="true"></span>
+      <span class="hold-label" data-hold-label>Hold to promote</span>
+    </button>
+    <button type="button" class="btn" data-step>Step</button>
+    <button type="button" class="btn" data-reset>Reset</button>
+    <span class="hint" id="hold-hint">Press and hold, or hold Space. Let go early and it rolls back.</span>
+  </div>
+</article>
+
+<script>
+  import { createStageView } from '../../scripts/craft/stages';
+  import { animateSpring, reducedMotion, SPRINGS } from '../../scripts/spring';
+
+  const HOLD_MS = 900;
+  const root = document.querySelector<HTMLElement>('[data-promote]');
+  if (root) {
+    const views = createStageView(root);
+    const hold = root.querySelector<HTMLButtonElement>('[data-hold]')!;
+    const fill = root.querySelector<HTMLElement>('.hold-fill')!;
+    const label = root.querySelector<HTMLElement>('[data-hold-label]')!;
+    const stepBtn = root.querySelector<HTMLButtonElement>('[data-step]')!;
+    const resetBtn = root.querySelector<HTMLButtonElement>('[data-reset]')!;
+    const names = views.names;
+    let stage = 0;
+    let progress = 0;
+    let raf = 0;
+    let holding = false;
+    let armed = true; // must release before the next promotion
+    let usedGesture = false;
+    let cancelSpring = () => {};
+
+    const setProgress = (p: number) => { progress = p; fill.style.transform = `scaleX(${Math.max(0, p)})`; };
+    const atEnd = () => stage >= names.length - 1;
+
+    function sync(announce = true) {
+      views.show(names[stage], announce);
+      root!.dataset.stage = names[stage];
+      const end = atEnd();
+      for (const b of [hold, stepBtn]) b.setAttribute('aria-disabled', String(end));
+      label.textContent = end ? 'In Gold' : `Hold to promote to ${names[stage + 1][0].toUpperCase()}${names[stage + 1].slice(1)}`;
+      hold.dataset.next = end ? '' : names[stage + 1];
+    }
+
+    function promote() {
+      if (atEnd()) return;
+      stage++;
+      sync();
+    }
+
+    function startHold() {
+      if (holding || !armed || atEnd()) return;
+      holding = true;
+      cancelSpring();
+      const t0 = performance.now() - progress * HOLD_MS;
+      const tick = (now: number) => {
+        if (!holding) return;
+        const p = Math.min(1, (now - t0) / HOLD_MS);
+        setProgress(p);
+        if (p >= 1) {
+          holding = false;
+          armed = false;
+          promote();
+          setProgress(0);
+          return;
+        }
+        raf = requestAnimationFrame(tick);
+      };
+      raf = requestAnimationFrame(tick);
+    }
+
+    function endHold() {
+      armed = true;
+      // the click that follows a press-and-hold has already been handled
+      setTimeout(() => (usedGesture = false), 0);
+      if (!holding) return;
+      holding = false;
+      cancelAnimationFrame(raf);
+      // let go early: spring the fill back to empty
+      cancelSpring = animateSpring({ from: progress, to: 0, spring: SPRINGS.snappy, onUpdate: setProgress });
+    }
+
+    hold.addEventListener('pointerdown', (e) => {
+      if (e.button !== 0) return;
+      usedGesture = true;
+      hold.setPointerCapture(e.pointerId);
+      startHold();
+    });
+    for (const ev of ['pointerup', 'pointercancel', 'lostpointercapture'] as const) hold.addEventListener(ev, endHold);
+    hold.addEventListener('keydown', (e) => {
+      if (e.key !== ' ' && e.key !== 'Enter') return;
+      e.preventDefault();
+      usedGesture = true;
+      if (!e.repeat) startHold();
+    });
+    hold.addEventListener('keyup', (e) => {
+      if (e.key !== ' ' && e.key !== 'Enter') return;
+      e.preventDefault();
+      endHold();
+    });
+    hold.addEventListener('blur', endHold);
+    // A click with no press-and-hold behind it (screen readers, switch access) promotes one step
+    hold.addEventListener('click', () => {
+      if (!usedGesture) promote();
+    });
+    hold.addEventListener('contextmenu', (e) => e.preventDefault());
+
+    stepBtn.addEventListener('click', promote);
+    resetBtn.addEventListener('click', () => {
+      cancelSpring();
+      setProgress(0);
+      stage = 0;
+      sync();
+    });
+
+    if (reducedMotion()) root.dataset.reduced = '';
+    sync(false);
+  }
+</script>
+
+<style>
+  .hold { position: relative; overflow: hidden; isolation: isolate; user-select: none; -webkit-user-select: none; touch-action: none; min-width: 15.5rem; }
+  .hold-fill {
+    position: absolute; inset: 0; z-index: -1;
+    transform: scaleX(0); transform-origin: left center;
+    background: color-mix(in srgb, var(--text) 22%, transparent);
+  }
+  .hold[aria-disabled='true'], [data-step][aria-disabled='true'] { opacity: 0.55; cursor: default; }
+  .hint { color: var(--muted); font-size: var(--step--1); flex-basis: 100%; }
+  @media (min-width: 900px) { .hint { flex-basis: auto; } }
+</style>
