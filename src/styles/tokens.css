@@ -1,0 +1,100 @@
+/*
+  Design tokens — the single place to change the look of the site.
+  Colours are contrast-checked (WCAG AA) against --bg and --surface. See PLAN.md §4.2.
+*/
+:root {
+  /* Type */
+  --font-sans: 'Schibsted Grotesk Variable', 'Schibsted Grotesk Fallback', system-ui, sans-serif;
+  --font-serif: 'Source Serif 4 Variable', 'Source Serif Fallback', Georgia, serif;
+  --font-mono: 'JetBrains Mono Variable', 'JetBrains Mono Fallback', ui-monospace, monospace;
+
+  --step--1: 0.8rem;      /* 13.6px meta */
+  --step-0: 1rem;         /* 17px body (html font-size: 106.25%) */
+  --step-1: 1.25rem;      /* 21.25px */
+  --step-2: 1.5625rem;    /* 26.5px */
+  --step-3: 1.953rem;     /* 33.2px */
+  --step-4: clamp(2.1rem, 1.4rem + 3vw, 3.05rem);
+  --step-5: clamp(2.6rem, 1.6rem + 4.6vw, 4.45rem);
+
+  --measure: 68ch;
+  --measure-ui: 60ch;
+
+  /* Space (4px base, expressed in rem at 17px root ≈ close enough; px for precision) */
+  --space-1: 4px;  --space-2: 8px;  --space-3: 12px; --space-4: 16px;
+  --space-5: 24px; --space-6: 32px; --space-7: 48px; --space-8: 64px;
+  --space-9: 96px; --space-10: 128px;
+
+  --radius-control: 6px;
+  --radius-card: 10px;
+  --radius-pill: 999px;
+
+  --target: 44px; /* Fitts: minimum hit area */
+  --header-h: 64px;
+  --page-max: 1200px;
+  --gutter: clamp(20px, 4vw, 40px);
+
+  /* Motion (PLAN.md §6) */
+  --dur-1: 150ms;
+  --dur-2: 240ms;
+  --dur-3: 400ms;
+  --dur-4: 600ms;
+  --ease-out: cubic-bezier(.2, .8, .2, 1);
+  --ease-in-out: cubic-bezier(.65, 0, .35, 1);
+  --ease-in: cubic-bezier(.4, 0, 1, 1);
+
+  /* Light theme (default) */
+  color-scheme: light;
+  --bg: #FAF8F4;
+  --surface: #F2EFE9;
+  --text: #1B1A17;
+  --muted: #5C5850;
+  --accent: #8A4B0F;
+  --accent-contrast: #FFFFFF;
+  --bronze: #8C5523;
+  --silver: #5E6670;
+  --gold: #80600A;
+  --line: #DDD8CE;
+  --shadow-raised: 0 1px 2px rgb(27 26 23 / .06), 0 4px 16px rgb(27 26 23 / .05);
+  --shadow-overlay: 0 12px 48px rgb(27 26 23 / .18);
+  --scrim: rgb(27 26 23 / .32);
+}
+
+:root[data-theme='dark'] {
+  color-scheme: dark;
+  --bg: #0E0E0C;
+  --surface: #181815;
+  --text: #ECE9E2;
+  --muted: #A39E94;
+  --accent: #E8A85A;
+  --accent-contrast: #1B1A17;
+  --bronze: #D9925A;
+  --silver: #B4BCC6;
+  --gold: #E5C25A;
+  --line: #2C2B27;
+  --shadow-raised: 0 1px 2px rgb(0 0 0 / .4), 0 4px 16px rgb(0 0 0 / .3);
+  --shadow-overlay: 0 12px 48px rgb(0 0 0 / .6);
+  --scrim: rgb(0 0 0 / .55);
+}
+
+/* Metric-matched fallbacks so the web-font swap causes no layout shift */
+@font-face {
+  font-family: 'Schibsted Grotesk Fallback';
+  src: local('Arial');
+  size-adjust: 100.5%;
+  ascent-override: 96%;
+  descent-override: 25%;
+}
+@font-face {
+  font-family: 'Source Serif Fallback';
+  src: local('Georgia');
+  size-adjust: 98%;
+  ascent-override: 92%;
+  descent-override: 30%;
+}
+@font-face {
+  font-family: 'JetBrains Mono Fallback';
+  src: local('Courier New');
+  size-adjust: 110%;
+  ascent-override: 92%;
+  descent-override: 24%;
+}

@@ -1,0 +1,48 @@
+---
+// Cycles system → light → dark. The inline head script in BaseLayout applies the theme before paint.
+---
+
+<button type="button" class="icon-btn theme-toggle" data-theme-toggle aria-label="Theme: system">
+  <svg class="i-system" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="8"></circle><path d="M12 4a8 8 0 0 1 0 16Z" fill="currentColor"></path></svg>
+  <svg class="i-light" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"></circle><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"></path></svg>
+  <svg class="i-dark" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5Z"></path></svg>
+</button>
+<span class="visually-hidden" aria-live="polite" data-theme-status></span>
+
+<script>
+  type Pref = 'system' | 'light' | 'dark';
+  const order: Pref[] = ['system', 'light', 'dark'];
+  const root = document.documentElement;
+  const mq = matchMedia('(prefers-color-scheme: dark)');
+
+  const getPref = (): Pref => (localStorage.getItem('theme') as Pref) || 'system';
+  const apply = (pref: Pref) => {
+    const dark = pref === 'dark' || (pref === 'system' && mq.matches);
+    root.dataset.theme = dark ? 'dark' : 'light';
+    root.dataset.themePref = pref;
+    document.querySelectorAll<HTMLButtonElement>('[data-theme-toggle]').forEach((b) =>
+      b.setAttribute('aria-label', `Theme: ${pref}${pref === 'system' ? ` (${dark ? 'dark' : 'light'})` : ''}. Change theme`),
+    );
+    window.dispatchEvent(new CustomEvent('theme:change', { detail: { pref, dark } }));
+  };
+  const setTheme = (pref: Pref) => {
+    localStorage.setItem('theme', pref);
+    apply(pref);
+    const status = document.querySelector('[data-theme-status]');
+    if (status) status.textContent = `Theme set to ${pref}`;
+  };
+
+  apply(getPref());
+  mq.addEventListener('change', () => { if (getPref() === 'system') apply('system'); });
+  document.querySelectorAll<HTMLButtonElement>('[data-theme-toggle]').forEach((b) =>
+    b.addEventListener('click', () => setTheme(order[(order.indexOf(getPref()) + 1) % order.length])),
+  );
+  window.addEventListener('theme:set', (e) => setTheme((e as CustomEvent<Pref>).detail));
+</script>
+
+<style>
+  .theme-toggle svg { display: none; }
+  :global(html[data-theme-pref='system']) .theme-toggle .i-system,
+  :global(html[data-theme-pref='light']) .theme-toggle .i-light,
+  :global(html[data-theme-pref='dark']) .theme-toggle .i-dark { display: block; }
+</style>

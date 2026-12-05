@@ -1,0 +1,38 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { site } from '../config/site';
+// Phase 0 placeholder. Real sections arrive in phases 1–6.
+const sections = [
+  { id: 'work', title: 'Work' },
+  { id: 'projects', title: 'Projects' },
+  { id: 'writing', title: 'Writing' },
+  { id: 'research', title: 'Research' },
+  { id: 'contact', title: 'Contact' },
+];
+---
+
+<BaseLayout>
+  <section class="container hero">
+    <p class="eyebrow">Data engineer · {site.location}</p>
+    <h1>{site.name}</h1>
+    <p class="lead">{site.description}</p>
+    <div class="ctas">
+      <a class="btn btn--primary" href="#projects">See projects</a>
+      <a class="btn" href="/resume">Résumé</a>
+    </div>
+  </section>
+  {sections.map((s) => (
+    <section id={s.id} class="container placeholder reveal" aria-labelledby={`${s.id}-h`}>
+      <h2 id={`${s.id}-h`}>{s.title}</h2>
+      <p>Coming in a later build phase.</p>
+    </section>
+  ))}
+</BaseLayout>
+
+<style>
+  .hero { padding-block: var(--space-9) var(--space-8); }
+  .hero h1 { font-size: var(--step-5); }
+  .lead { font-size: var(--step-1); color: var(--muted); max-width: var(--measure-ui); }
+  .ctas { display: flex; flex-wrap: wrap; gap: var(--space-3); margin-top: var(--space-5); }
+  .placeholder { padding-block: var(--space-8); border-top: 1px solid var(--line); min-height: 40vh; }
+</style>

@@ -1,0 +1,12 @@
+# Never commit: source photo and the resume PDF (it contains a phone number)
+private/
+node_modules/
+dist/
+.astro/
+.env
+.env.*
+!.env.example
+screenshots/
+test-results/
+playwright-report/
+.lighthouseci/
