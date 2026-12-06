@@ -1,0 +1,49 @@
+{
+  "camera": {
+    "orthoScale": 14.8,
+    "aspect": 0.90909,
+    "fit": "height",
+    "position": [
+      29.59534,
+      25.22646,
+      12.82051
+    ],
+    "quaternion": [
+      -0.269355,
+      0.516754,
+      0.175413,
+      0.793501
+    ]
+  },
+  "belt": {
+    "topY": -0.04,
+    "lanes": [
+      0.6,
+      0.0,
+      -0.6
+    ],
+    "startX": -6.9,
+    "endX": 5.9
+  },
+  "stations": {
+    "hopper": [
+      -6.1,
+      2.95,
+      -0.0
+    ],
+    "dedupeX": -3.1500000953674316,
+    "pressX": 0.3499999940395355,
+    "phiX": 3.75
+  },
+  "block": 0.34,
+  "looks": [
+    "raw",
+    "rawDark",
+    "bronze",
+    "silver",
+    "gold",
+    "glass",
+    "frost"
+  ],
+  "matcapCell": 128
+}

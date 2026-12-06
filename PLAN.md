@@ -204,6 +204,8 @@ The hero render loop stops when the canvas is outside the viewport (Intersection
 
 ## 7. The hero: "assembled from data"
 
+> **Superseded (Dec 2026):** the portrait hero was replaced by the data refinery. See `docs/superpowers/specs/2026-12-05-refinery-hero-design.md`. This section is kept as history.
+
 ### Story (≈2.4s, once per visit)
 1. **Bronze**: ~6,000 small rounded blocks drift in from the left as raw noise, bronze-tinted, scattered and unevenly sized (messy raw data).
 2. **Silver**: they pass through a thin silver gate; duplicates merge (count drops), sizes normalise, and they align to a grid.

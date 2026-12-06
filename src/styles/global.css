@@ -118,7 +118,7 @@ img, svg, video, canvas { display: block; max-width: 100%; height: auto; }
 .icon-btn:hover { background: var(--surface); }
 .icon-btn:active { transform: scale(0.97); }
 
-/* No scroll-reveal on sections (PLAN.md §4.3): the portrait is the one orchestrated motion moment. */
+/* No scroll-reveal on sections (PLAN.md §4.3): the refinery is the one orchestrated motion moment. */
 
 /* Cross-document view transitions (PLAN.md §6) */
 @media (prefers-reduced-motion: no-preference) {
