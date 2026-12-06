@@ -47,3 +47,21 @@ test('résumé page: content present, no phone, prints to PDF', async ({ page })
   const pdf = await page.pdf({ format: 'Letter' });
   expect(pdf.byteLength).toBeGreaterThan(10_000);
 });
+
+test('hero leads with the pitch; footer shows Fort Worth time, and a plain line without JS', async ({ browser }) => {
+  const ctx = await browser.newContext({ timezoneId: 'Asia/Kathmandu' });
+  const page = await ctx.newPage();
+  await page.clock.setFixedTime(new Date('2026-12-05T23:04:00Z')); // 5:04 pm in Fort Worth (CST)
+  await page.goto('/');
+  await expect(page.locator('.hero .lead')).toHaveText('I make data that businesses, and their AI, can trust.');
+  const here = page.locator('[data-local-time]');
+  await expect(here).toHaveText(/^It's 5:04\u00a0pm in Fort Worth, Texas\.$/);
+  await expect(here.locator('time')).toHaveAttribute('datetime', '2026-12-05T23:04:00.000Z');
+  await ctx.close();
+
+  const noJs = await browser.newContext({ javaScriptEnabled: false });
+  const p2 = await noJs.newPage();
+  await p2.goto('/');
+  await expect(p2.locator('[data-local-time]')).toHaveText('Based in Fort Worth, Texas.');
+  await noJs.close();
+});

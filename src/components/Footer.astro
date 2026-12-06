@@ -5,7 +5,11 @@ const year = new Date().getFullYear();
 
 <footer class="site-footer">
   <div class="container row">
-    <p>© {year} {site.name}</p>
+    <div class="here">
+      <!-- Without JavaScript this reads "Based in Fort Worth, Texas."; the script swaps in the live local time. -->
+      <p><span data-local-time data-tz={site.timeZone} data-city={site.city}>Based in {site.city}.</span> {site.availability}.</p>
+      <p class="copy">© {year} {site.name}</p>
+    </div>
     <ul aria-label="Elsewhere">
       <li><a href={site.links.github} rel="me noopener">GitHub</a></li>
       <li><a href={site.links.linkedin} rel="me noopener">LinkedIn</a></li>
@@ -14,6 +18,34 @@ const year = new Date().getFullYear();
     </ul>
   </div>
 </footer>
+
+<script>
+  const el = document.querySelector<HTMLElement>('[data-local-time]');
+  if (el?.dataset.tz) {
+    const fmt = new Intl.DateTimeFormat('en-US', { timeZone: el.dataset.tz, hour: 'numeric', minute: '2-digit' });
+    const render = () => {
+      const now = new Date();
+      // "5:04 PM" -> "5:04 pm"
+      el.innerHTML = '';
+      const t = document.createElement('time');
+      t.dateTime = now.toISOString();
+      t.textContent = fmt.format(now).replace(/\s?([AP])M$/i, (_, a: string) => ` ${a.toLowerCase()}m`);
+      el.append("It's ", t, ` in ${el.dataset.city}.`);
+    };
+    render();
+    // Tick on the minute, and only while the page is visible
+    let timer = 0;
+    const schedule = () => {
+      clearTimeout(timer);
+      timer = window.setTimeout(() => { render(); schedule(); }, 60_000 - (Date.now() % 60_000) + 50);
+    };
+    schedule();
+    document.addEventListener('visibilitychange', () => {
+      if (document.hidden) clearTimeout(timer);
+      else { render(); schedule(); }
+    });
+  }
+</script>
 
 <style>
   .site-footer {
@@ -25,6 +57,9 @@ const year = new Date().getFullYear();
   }
   .row { display: flex; flex-wrap: wrap; gap: var(--space-4); justify-content: space-between; align-items: center; }
   p { margin: 0; }
+  .here p:first-child { color: var(--text); }
+  .here :global(time) { font-variant-numeric: tabular-nums; }
+  .copy { margin-top: var(--space-1); }
   ul { display: flex; flex-wrap: wrap; gap: var(--space-1); list-style: none; margin: 0; padding: 0; }
   a {
     display: inline-flex; align-items: center;

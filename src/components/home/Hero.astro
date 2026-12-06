@@ -8,10 +8,8 @@ import { site } from '../../config/site';
       <h1 id="hero-title" class="name">
         {site.name.split(' ').map((w) => <span>{w}</span>)}
       </h1>
-      <p class="lead">
-        Data engineer in Fort Worth, Texas. I&nbsp;build lakehouse, streaming and <span class="nw">AI-ready</span> data platforms for healthcare,
-        insurance and banking.
-      </p>
+      <p class="lead">{site.pitch}</p>
+      <p class="lead-detail">{site.pitchDetail}</p>
       <div class="ctas">
         <a class="btn btn--primary" href="#projects">See projects</a>
         <a class="cta-quiet" href="/resume">Résumé</a>
@@ -175,8 +173,8 @@ import { site } from '../../config/site';
     margin: 0 0 var(--space-6);
   }
   .name span { display: block; }
-  .nw { white-space: nowrap; }
-  .lead { font-size: var(--step-1); line-height: 1.45; color: var(--text); max-width: 37ch; margin: 0; text-wrap: pretty; }
+  .lead { font-size: var(--step-2); font-weight: 560; line-height: 1.25; letter-spacing: -0.015em; color: var(--text); max-width: 24ch; margin: 0; text-wrap: balance; }
+  .lead-detail { font-size: var(--step-0); line-height: 1.55; color: var(--muted); max-width: 46ch; margin: var(--space-3) 0 0; text-wrap: pretty; }
 
   .ctas { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2) var(--space-5); margin-top: var(--space-6); }
   /* Secondary action: quieter than a button, same 44px target */
