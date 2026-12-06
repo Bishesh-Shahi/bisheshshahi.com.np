@@ -79,4 +79,26 @@ const repos = defineCollection({
   }),
 });
 
-export const collections = { experience, impact, skills, projects, repos };
+/**
+ * Blog posts: one .mdx file each in src/content/blog/ (a folder per post is fine too, for images).
+ * draft: true posts are only built by `npm run dev` and `npm run preview:drafts`, never in production.
+ */
+const blog = defineCollection({
+  loader: glob({ pattern: '**/*.{md,mdx}', base: 'src/content/blog' }),
+  schema: ({ image }) =>
+    z.object({
+      title: z.string().max(110),
+      description: z.string().max(240),
+      date: z.coerce.date(),
+      updated: z.coerce.date().optional(),
+      tags: z.array(z.string()).default([]),
+      series: z.string().optional(),
+      cover: image().optional(),
+      coverAlt: z.string().optional(),
+      draft: z.boolean().default(false),
+      /** Set when the post first appeared elsewhere (Medium, LinkedIn): search engines credit that URL */
+      canonicalUrl: z.string().url().optional(),
+    }),
+});
+
+export const collections = { experience, impact, skills, projects, repos, blog };

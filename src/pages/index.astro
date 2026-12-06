@@ -10,6 +10,7 @@ import PromoteDemo from '../components/craft/PromoteDemo.astro';
 import RedactDemo from '../components/craft/RedactDemo.astro';
 import Projects from '../components/home/Projects.astro';
 import Research from '../components/home/Research.astro';
+import LatestPosts from '../components/home/LatestPosts.astro';
 ---
 
 <BaseLayout>
@@ -39,8 +40,8 @@ import Research from '../components/home/Research.astro';
     <Projects />
   </Section>
 
-  <Section id="writing" title="Writing">
-    <p class="placeholder-note">The three newest posts land here in phase 6.</p>
+  <Section id="writing" title="Writing" intro="Notes on building data platforms, newest first.">
+    <LatestPosts />
   </Section>
 
   <Section
@@ -60,6 +61,3 @@ import Research from '../components/home/Research.astro';
   </Section>
 </BaseLayout>
 
-<style>
-  .placeholder-note { color: var(--muted); font-size: var(--step--1); }
-</style>

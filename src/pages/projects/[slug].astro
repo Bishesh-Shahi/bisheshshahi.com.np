@@ -23,14 +23,14 @@ const { Content } = await render(project);
 ---
 
 <BaseLayout title={title} description={summary} type="article">
-  <article class="case container">
+  <article class="case container" data-pagefind-body>
     <nav class="crumbs" aria-label="Breadcrumb">
       <a href="/#projects">All projects</a>
     </nav>
 
     <header class="case-head">
       <p class="meta">{company}, {period}</p>
-      <h1 style={`view-transition-name: proj-${project.id}`}>{title}</h1>
+      <h1 style={`view-transition-name: proj-${project.id}`} data-pagefind-meta="title">{title}</h1>
       <p class="lead">{summary}</p>
       <dl class="metrics">
         {metrics.map((m) => (

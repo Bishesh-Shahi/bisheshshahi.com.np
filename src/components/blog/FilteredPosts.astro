@@ -1,0 +1,37 @@
+---
+/** Shared page body for /blog/tags/[tag] and /blog/series/[series] */
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import PostList from './PostList.astro';
+import type { Post } from '../../lib/posts';
+
+interface Props {
+  kind: 'Tag' | 'Series';
+  name: string;
+  posts: Post[];
+  description: string;
+}
+const { kind, name, posts, description } = Astro.props;
+const count = `${posts.length} ${posts.length === 1 ? 'post' : 'posts'}`;
+const heading = kind === 'Tag' ? `Posts tagged ${name}` : name;
+const sub = kind === 'Tag' ? count : `A series of ${count}, oldest first so you can read them in order`;
+---
+
+<BaseLayout title={`${name} (${kind.toLowerCase()})`} description={description}>
+  <div class="filtered container">
+    <nav class="crumbs" aria-label="Breadcrumb"><a href="/blog">Blog</a></nav>
+    <header>
+      <h1>{heading}</h1>
+      <p class="count">{sub}</p>
+    </header>
+    <PostList posts={posts} headingLevel="h2" />
+  </div>
+</BaseLayout>
+
+<style>
+  .filtered { padding-block: var(--space-6) var(--space-9); }
+  .filtered :global(.posts) { max-width: 60rem; }
+  .crumbs a { display: inline-flex; align-items: center; min-height: var(--target); font-size: var(--step--1); }
+  header { margin: var(--space-4) 0 var(--space-6); }
+  h1 { font-size: var(--step-4); margin: 0 0 var(--space-2); }
+  .count { margin: 0; color: var(--muted); }
+</style>

@@ -1,0 +1,18 @@
+---
+import FilteredPosts from '../../../components/blog/FilteredPosts.astro';
+import { getPosts, type Post } from '../../../lib/posts';
+import { slugify, tagCounts } from '../../../lib/blog-utils';
+
+export async function getStaticPaths() {
+  const posts = await getPosts();
+  return tagCounts(posts).map(({ tag, slug }) => ({
+    params: { tag: slug },
+    props: { name: tag, posts: posts.filter((p) => p.data.tags.some((t) => slugify(t) === slug)) },
+  }));
+}
+
+interface Props { name: string; posts: Post[] }
+const { name, posts } = Astro.props;
+---
+
+<FilteredPosts kind="Tag" name={name} posts={posts} description={`Posts tagged ${name}.`} />

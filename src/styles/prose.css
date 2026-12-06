@@ -25,3 +25,69 @@
 /* block background from the theme itself (token colours are contrast-checked against it); never on spans */
 .prose pre.astro-code { background-color: var(--shiki-light-bg) !important; }
 :root[data-theme='dark'] .prose pre.astro-code { background-color: var(--shiki-dark-bg) !important; }
+
+/* ---------- Blog posts ---------- */
+/* Body in Newsreader (a reading serif) at a comfortable size; headings, code and UI stay in Mona Sans */
+.prose--post { font-family: var(--font-serif); font-size: 1.1875rem; line-height: 1.7; font-optical-sizing: auto; }
+.prose--post :where(h2, h3, h4, table, figcaption, .callout) { font-family: var(--font-sans); }
+.prose--post h2 { font-size: var(--step-2); margin-top: var(--space-8); }
+.prose--post :where(h2, h3, h4) { scroll-margin-top: calc(var(--header-h) + var(--space-4)); position: relative; }
+.prose--post :not(pre) > code { font-size: 0.8em; }
+.prose--post pre { font-size: 0.8125rem; }
+.prose--post a { text-decoration-thickness: 1px; text-underline-offset: 0.18em; }
+
+/* heading anchors: visible on hover/focus of the heading, always reachable by keyboard */
+.prose .anchor {
+  margin-inline-start: 0.35ch; padding-inline: 0.2ch;
+  color: var(--muted); text-decoration: none; font-weight: 400;
+  opacity: 0; transition: opacity var(--dur-1) var(--ease-out);
+}
+.prose :where(h2, h3, h4):hover .anchor, .prose .anchor:focus-visible { opacity: 1; }
+@media (hover: none) { .prose .anchor { opacity: 0.5; } }
+
+/* code blocks with a copy button */
+.code-block { position: relative; }
+.code-block + * { margin-top: var(--space-4); }
+.copy-code {
+  position: absolute; top: 6px; right: 6px;
+  min-height: 32px; padding: 0 10px;
+  font: 500 var(--step--1) / 1 var(--font-sans);
+  color: var(--muted); background: var(--surface);
+  border: 1px solid var(--line); border-radius: var(--radius-control);
+  cursor: pointer; opacity: 0; transition: opacity var(--dur-1) var(--ease-out);
+}
+.code-block:hover .copy-code, .copy-code:focus-visible { opacity: 1; }
+@media (hover: none) { .copy-code { opacity: 1; } }
+.copy-code:hover { color: var(--text); border-color: var(--muted); }
+/* the button would cover long first lines */
+.code-block pre { padding-right: 5.5rem; }
+
+/* tables in posts scroll inside themselves */
+.prose--post table { font-size: var(--step--1); }
+.prose--post th { font-weight: 650; }
+
+/* images: zoomable */
+.prose .zoomable { display: block; padding: 0; border: 0; background: none; cursor: zoom-in; width: 100%; border-radius: var(--radius-control); }
+.prose .zoomable img { display: block; width: 100%; height: auto; border: 1px solid var(--line-soft); }
+.zoom {
+  max-width: min(96vw, 1400px); max-height: 92vh; padding: 0; border: 0; background: transparent;
+  overflow: visible;
+}
+.zoom::backdrop { background: color-mix(in srgb, var(--bg) 88%, transparent); }
+.zoom img { display: block; max-width: min(96vw, 1400px); max-height: 86vh; width: auto; height: auto; border-radius: var(--radius-card); background: #fff; cursor: zoom-out; }
+.zoom-close { display: block; margin: var(--space-3) auto 0; min-height: var(--target); padding: 0 var(--space-5); font: 500 var(--step--1) / 1 var(--font-sans); color: var(--text); background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius-control); cursor: pointer; }
+.zoom[data-motion='on'][open] { transition: opacity var(--dur-2) var(--ease-out), transform var(--dur-3) var(--ease-spring, var(--ease-out)); }
+@starting-style { .zoom[data-motion='on'][open] { opacity: 0; transform: scale(0.96); } }
+
+/* Mermaid diagrams */
+.mermaid-figure { margin-block: var(--space-6); padding: var(--space-4); border: 1px solid var(--line); border-radius: var(--radius-card); background: var(--surface); overflow-x: auto; text-align: center; }
+.mermaid-figure svg { max-width: 100%; height: auto; }
+
+/* footnotes */
+.prose .footnotes { margin-top: var(--space-8); padding-top: var(--space-4); border-top: 1px solid var(--line); font-family: var(--font-sans); font-size: var(--step--1); color: var(--muted); }
+.prose .footnotes h2 { font-size: var(--step-0); margin-top: 0; }
+.prose sup a { text-decoration: none; }
+.prose sup a { padding-inline: 0.15em; font-family: var(--font-sans); }
+.prose .sr-only { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
+/* code reads as typed: no ligatures turning >= into ≥ */
+.prose :where(code, pre) { font-variant-ligatures: none; }

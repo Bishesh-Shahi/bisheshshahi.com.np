@@ -1,0 +1,58 @@
+---
+/**
+ * Giscus comments (GitHub Discussions). Off unless src/config/blog.ts turns them on.
+ * Loads only when the reader scrolls near the end of the post, and follows the site theme.
+ */
+import { blog } from '../../config/blog';
+const g = blog.comments;
+const on = g.enabled && g.repo && g.repoId && g.category && g.categoryId;
+---
+
+{on && (
+  <section class="comments" aria-labelledby="comments-title">
+    <h2 id="comments-title">Comments</h2>
+    <div
+      data-giscus
+      data-repo={g.repo}
+      data-repo-id={g.repoId}
+      data-category={g.category}
+      data-category-id={g.categoryId}
+    >
+      <p class="hint">Comments load from GitHub Discussions when you scroll here.</p>
+    </div>
+  </section>
+)}
+
+<script>
+  const box = document.querySelector<HTMLElement>('[data-giscus]');
+  if (box) {
+    const theme = () => (document.documentElement.dataset.theme === 'dark' ? 'dark' : 'light');
+    const load = () => {
+      const s = document.createElement('script');
+      s.src = 'https://giscus.app/client.js';
+      s.async = true;
+      s.crossOrigin = 'anonymous';
+      const attrs: Record<string, string> = {
+        'data-repo': box.dataset.repo!, 'data-repo-id': box.dataset.repoId!,
+        'data-category': box.dataset.category!, 'data-category-id': box.dataset.categoryId!,
+        'data-mapping': 'pathname', 'data-strict': '1', 'data-reactions-enabled': '1',
+        'data-input-position': 'top', 'data-theme': theme(), 'data-lang': 'en', 'data-loading': 'lazy',
+      };
+      for (const [k, v] of Object.entries(attrs)) s.setAttribute(k, v);
+      box.replaceChildren(s);
+    };
+    new IntersectionObserver((entries, io) => {
+      if (entries.some((e) => e.isIntersecting)) { io.disconnect(); load(); }
+    }, { rootMargin: '400px' }).observe(box);
+    window.addEventListener('theme:change', () => {
+      document.querySelector<HTMLIFrameElement>('iframe.giscus-frame')?.contentWindow?.postMessage(
+        { giscus: { setConfig: { theme: theme() } } }, 'https://giscus.app');
+    });
+  }
+</script>
+
+<style>
+  .comments { margin-top: var(--space-8); }
+  .comments h2 { font-size: var(--step-1); }
+  .hint { color: var(--muted); font-size: var(--step--1); }
+</style>

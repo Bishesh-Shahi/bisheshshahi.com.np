@@ -12,3 +12,4 @@ playwright-report/
 .lighthouseci/
 *.blend1
 scripts/publications/paste.txt
+dist-drafts/

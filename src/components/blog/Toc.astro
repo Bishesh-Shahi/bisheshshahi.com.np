@@ -1,0 +1,52 @@
+---
+import type { MarkdownHeading } from 'astro';
+interface Props { headings: MarkdownHeading[] }
+const { headings } = Astro.props;
+---
+
+<!-- Sticky on wide screens; a collapsible list above the post on narrow ones. The current section is marked as you scroll. -->
+<nav class="toc" aria-labelledby="toc-title" data-toc data-pagefind-ignore>
+  <details open>
+    <summary id="toc-title">On this page</summary>
+    <ol>
+      {headings.map((h) => (
+        <li class:list={[`d${h.depth}`]}><a href={`#${h.slug}`}>{h.text}</a></li>
+      ))}
+    </ol>
+  </details>
+</nav>
+
+<style>
+  .toc { font-size: var(--step--1); }
+  summary {
+    display: flex; align-items: center; min-height: var(--target);
+    font-weight: 650; cursor: pointer; list-style: none;
+  }
+  summary::-webkit-details-marker { display: none; }
+  summary::after {
+    content: ''; width: 7px; height: 7px; margin-inline-start: var(--space-2);
+    border-right: 1.5px solid var(--muted); border-bottom: 1.5px solid var(--muted);
+    transform: translateY(-2px) rotate(45deg); transition: transform var(--dur-2) var(--ease-out);
+  }
+  details[open] summary::after { transform: translateY(1px) rotate(-135deg); }
+  ol { list-style: none; margin: 0; padding: 0 0 0 1px; border-left: 1px solid var(--line); }
+  li a {
+    display: block; padding: 6px var(--space-3); margin-left: -1px;
+    border-left: 2px solid transparent;
+    color: var(--muted); text-decoration: none; line-height: 1.35;
+  }
+  li.d3 a { padding-left: var(--space-5); }
+  li a:hover { color: var(--text); }
+  li a[aria-current='true'] { color: var(--text); border-left-color: var(--text); font-weight: 600; }
+
+  @media (min-width: 1100px) {
+    .toc { position: sticky; top: calc(var(--header-h) + var(--space-5)); align-self: start; max-height: calc(100vh - var(--header-h) - var(--space-7)); overflow-y: auto; }
+    summary { pointer-events: none; }
+    summary::after { display: none; }
+  }
+  @media (max-width: 1099px) {
+    .toc { border: 1px solid var(--line); border-radius: var(--radius-card); padding: 0 var(--space-4) var(--space-2); }
+    .toc details:not([open]) { padding-bottom: 0; }
+    li a { min-height: var(--target); display: flex; align-items: center; }
+  }
+</style>

@@ -1,6 +1,7 @@
 import { site } from '../config/site';
 
-export type CommandGroup = 'Sections' | 'Actions' | 'Posts';
+/** 'Pages' are full-text matches from Pagefind: blog posts and case studies */
+export type CommandGroup = 'Sections' | 'Pages' | 'Actions';
 
 export interface CommandItem {
   id: string;

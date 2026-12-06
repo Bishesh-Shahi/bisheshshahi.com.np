@@ -1,0 +1,66 @@
+---
+title: Redacting PHI before embedding for RAG
+description: Why protected health information has to come out of clinical text before it reaches a vector index, and where the redaction step sits in the pipeline.
+date: 2026-12-02
+tags: [RAG, Healthcare, Data governance]
+series: Pipeline Notes
+draft: true
+---
+
+<Callout type="warning" title="Draft for Bishesh to rewrite">
+Claude wrote this from your résumé as a starting point. Replace it with your own experience and voice before you set `draft: false`. Code here is illustrative, not taken from any employer.
+</Callout>
+
+A vector index is a copy of your documents that is very good at being searched and very bad at being access-controlled row by row. If a patient's name goes into an embedding, assume it can come back out in an answer.
+
+## Redact first, then chunk, then embed
+
+The order matters. Chunking first can split a name across two chunks so neither looks like a name; embedding first means the sensitive text is already in the index.
+
+```mermaid
+flowchart LR
+  N[Clinical note] --> D[Detect PHI]
+  D --> M[Mask]
+  M --> C[Chunk]
+  C --> E[Embed]
+  E --> I[(Vector index)]
+```
+
+## Masking with typed tokens
+
+Replace each finding with a token that keeps its type, so retrieval still knows a date or a person was there:
+
+```python
+TOKENS = {"PERSON": "[NAME]", "DATE": "[DATE]", "MRN": "[MRN]"}
+
+def mask(text: str, findings: list[dict]) -> str:
+    # replace from the end so earlier offsets stay valid
+    for f in sorted(findings, key=lambda f: f["start"], reverse=True):
+        text = text[: f["start"]] + TOKENS[f["type"]] + text[f["end"] :]
+    return text
+```
+
+<Callout type="note">
+Typed tokens also make the redaction auditable: you can count how many `[MRN]` tokens a batch produced without ever looking at the original values.
+</Callout>
+
+## Re-index incrementally
+
+When a source document changes, only its chunks should be re-embedded. Keep a content hash per chunk and skip the ones that did not change.[^1]
+
+```scala
+val changed = chunks
+  .join(existing, Seq("chunk_id"), "left_anti")
+  .union(chunks.join(existing, Seq("chunk_id")).where($"hash" =!= $"existing_hash"))
+```
+
+## Keep the infrastructure in code
+
+```hcl
+resource "databricks_vector_search_endpoint" "notes" {
+  name          = "clinical-notes"
+  endpoint_type = "STANDARD"
+}
+```
+
+[^1]: Re-embedding everything nightly is simple, but it costs money and briefly serves a half-built index.

@@ -1,0 +1,87 @@
+---
+title: Medallion architecture in practice
+description: What Bronze, Silver and Gold are each for, what belongs in each layer, and the checks that decide when a row moves up.
+date: 2026-11-20
+tags: [Lakehouse, Delta Lake, Data quality]
+series: Pipeline Notes
+draft: true
+---
+
+<Callout type="warning" title="Draft for Bishesh to rewrite">
+Claude wrote this from your résumé as a starting point. Replace it with your own experience and voice before you set `draft: false`. Nothing here is a claim about a real system beyond what your résumé already says.
+</Callout>
+
+Most medallion diagrams stop at three coloured boxes. The useful part is the contract between them: what each layer promises the next one, and what has to be true before a row is allowed to move up.
+
+![Sources feed Bronze, Silver and Gold, which feed BI, ML and reports. Governance covers every layer.](./images/medallion-layers.svg)
+
+## Bronze: keep what arrived
+
+Bronze is a faithful copy of the source, append-only, with load metadata. No type casting, no dedupe. If a file was wrong, Bronze should be wrong in exactly the same way, so you can prove it later.
+
+```sql
+CREATE TABLE IF NOT EXISTS bronze.claims_raw (
+  payload       STRING,
+  source_file   STRING,
+  ingested_at   TIMESTAMP
+)
+USING DELTA
+TBLPROPERTIES (delta.appendOnly = true);
+```
+
+## Silver: make it trustworthy
+
+Silver is where types, keys and dates become reliable. Duplicates go, bad dates are fixed or quarantined, and every rule is written down as an expectation rather than buried in a `WHERE` clause.[^1]
+
+```python
+import dlt
+from pyspark.sql import functions as F
+
+@dlt.table(name="claims_clean")
+@dlt.expect_or_drop("has_claim_id", "claim_id IS NOT NULL")
+@dlt.expect("paid_is_positive", "paid_amount >= 0")
+def claims_clean():
+    return (
+        dlt.read_stream("claims_raw")
+        .withColumn("service_date", F.to_date("service_date", "yyyy-MM-dd"))
+        .dropDuplicates(["claim_id", "line_number"])
+    )
+```
+
+<Callout type="tip">
+`expect` records a failure and keeps the row; `expect_or_drop` removes it. Start with `expect` so you can see how often a rule fails before you let it delete data.
+</Callout>
+
+## Gold: answer a question
+
+Gold tables are shaped for one audience: a dashboard, a regulatory report, a feature set. They are small, documented and boring, which is the point.
+
+```mermaid
+flowchart LR
+  S[Sources] --> B[Bronze]
+  B --> V[Silver]
+  V --> G[Gold]
+  G --> D[Dashboards]
+  G --> R[Regulatory reports]
+```
+
+### When does a row move up?
+
+| Move | Gate |
+| --- | --- |
+| Bronze to Silver | Parses, has a key, passes expectations |
+| Silver to Gold | Joins cleanly, reconciles with the source totals |
+
+## Config, not code
+
+Keep pipeline settings in version control next to the code that reads them:
+
+```yaml
+pipeline: claims_lakehouse
+target: silver
+expectations:
+  has_claim_id: drop
+  paid_is_positive: warn
+```
+
+[^1]: An expectation that only lives in a filter is invisible: nobody can see how many rows it removed last Tuesday.

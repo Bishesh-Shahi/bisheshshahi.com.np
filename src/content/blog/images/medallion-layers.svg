@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 300" width="960" height="300" font-family="Arial, sans-serif">
+  <title>Bronze, Silver and Gold layers between sources and consumers</title>
+  <rect width="960" height="300" fill="#ffffff"/>
+  <g font-size="20" text-anchor="middle">
+    <rect x="20" y="90" width="150" height="120" rx="8" fill="#eef0f2" stroke="#5e6670"/>
+    <text x="95" y="145" fill="#111315">Sources</text>
+    <text x="95" y="172" font-size="15" fill="#555b62">claims, providers</text>
+
+    <rect x="215" y="90" width="150" height="120" rx="8" fill="#f6ece3" stroke="#8c5523"/>
+    <text x="290" y="145" fill="#8c5523" font-weight="bold">Bronze</text>
+    <text x="290" y="172" font-size="15" fill="#555b62">raw, as landed</text>
+
+    <rect x="410" y="90" width="150" height="120" rx="8" fill="#eef0f2" stroke="#5e6670"/>
+    <text x="485" y="145" fill="#5e6670" font-weight="bold">Silver</text>
+    <text x="485" y="172" font-size="15" fill="#555b62">cleaned, conformed</text>
+
+    <rect x="605" y="90" width="150" height="120" rx="8" fill="#f5efdc" stroke="#7a5a06"/>
+    <text x="680" y="145" fill="#7a5a06" font-weight="bold">Gold</text>
+    <text x="680" y="172" font-size="15" fill="#555b62">business-ready</text>
+
+    <rect x="800" y="90" width="140" height="120" rx="8" fill="#eef0f2" stroke="#5e6670"/>
+    <text x="870" y="145" fill="#111315">Consumers</text>
+    <text x="870" y="172" font-size="15" fill="#555b62">BI, ML, reports</text>
+  </g>
+  <g stroke="#555b62" stroke-width="2" marker-end="url(#a)">
+    <line x1="172" y1="150" x2="211" y2="150"/>
+    <line x1="367" y1="150" x2="406" y2="150"/>
+    <line x1="562" y1="150" x2="601" y2="150"/>
+    <line x1="757" y1="150" x2="796" y2="150"/>
+  </g>
+  <defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0 10 5 0 10z" fill="#555b62"/></marker></defs>
+  <text x="480" y="260" text-anchor="middle" font-size="16" fill="#555b62">Governance (access control, masking, lineage) applies to every layer</text>
+</svg>

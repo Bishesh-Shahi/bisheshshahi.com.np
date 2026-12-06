@@ -1,0 +1,81 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import PostList from '../../components/blog/PostList.astro';
+import { getPosts } from '../../lib/posts';
+import { groupByYear, slugify, tagCounts } from '../../lib/blog-utils';
+
+const posts = await getPosts();
+const years = groupByYear(posts);
+const tags = tagCounts(posts);
+const series = [...new Set(posts.map((p) => p.data.series).filter((s): s is string => !!s))];
+---
+
+<BaseLayout title="Blog" description="Notes on data engineering: lakehouses, streaming, data quality and AI-ready data platforms.">
+  <div class="blog container">
+    <header class="blog-head">
+      <h1>Blog</h1>
+      <p class="intro">Notes on building data platforms: lakehouses, streaming, data quality and getting data ready for AI.</p>
+      <p class="feeds">
+        Follow by <a href="/rss.xml">RSS</a> or <a href="/feed.json">JSON feed</a><span class="kbd-hint">, or search everything with <kbd>Ctrl</kbd> <kbd>K</kbd></span>.
+      </p>
+    </header>
+
+    {posts.length === 0 ? (
+      <p class="empty">No posts yet. The first ones are being written; the RSS feed will pick them up when they land.</p>
+    ) : (
+      <div class="layout">
+        <div class="archive">
+          {years.map(({ year, posts: list }) => (
+            <section class="year" aria-labelledby={`y-${year}`}>
+              <h2 id={`y-${year}`}>{year}</h2>
+              <PostList posts={list} shortDates />
+            </section>
+          ))}
+        </div>
+        <aside class="side" aria-label="Browse">
+          {series.length > 0 && (
+            <section>
+              <h2>Series</h2>
+              <ul>{series.map((s) => <li><a href={`/blog/series/${slugify(s)}`}>{s}</a></li>)}</ul>
+            </section>
+          )}
+          {tags.length > 0 && (
+            <section>
+              <h2>Tags</h2>
+              <ul class="tags">
+                {tags.map((t) => <li><a href={`/blog/tags/${t.slug}`}>{t.tag}</a> <span class="n">{t.count}</span></li>)}
+              </ul>
+            </section>
+          )}
+        </aside>
+      </div>
+    )}
+  </div>
+</BaseLayout>
+
+<style>
+  .blog { padding-block: var(--space-8) var(--space-9); }
+  .blog-head { max-width: var(--measure-ui); margin-bottom: var(--space-7); }
+  h1 { font-size: var(--step-4); margin-bottom: var(--space-3); }
+  .intro { font-size: var(--step-1); line-height: 1.5; color: var(--muted); margin: 0 0 var(--space-3); }
+  .feeds { font-size: var(--step--1); color: var(--muted); margin: 0; }
+  .feeds a { color: var(--text); }
+  kbd { font-size: 0.75rem; padding: 1px 5px; border: 1px solid var(--line); border-radius: 4px; }
+  .empty { color: var(--muted); padding: var(--space-5); border: 1px dashed var(--line); border-radius: var(--radius-card); max-width: var(--measure-ui); }
+
+  .layout { display: grid; grid-template-columns: minmax(0, 1fr) 14rem; gap: var(--space-8); align-items: start; }
+  .year + .year { margin-top: var(--space-7); }
+  .year h2 { font-size: var(--step-2); font-variant-numeric: tabular-nums; padding-bottom: var(--space-2); margin-bottom: 0; border-bottom: 1px solid var(--line); }
+  .side { position: sticky; top: calc(var(--header-h) + var(--space-5)); display: grid; gap: var(--space-6); font-size: var(--step--1); }
+  .side h2 { font-size: var(--step-0); margin-bottom: var(--space-2); }
+  .side ul { list-style: none; margin: 0; padding: 0; }
+  .side li a { display: inline-flex; align-items: center; min-height: 32px; color: var(--text); }
+  .n { color: var(--muted); font-variant-numeric: tabular-nums; }
+  @media (hover: none) { .kbd-hint { display: none; } }
+  @media (max-width: 900px) {
+    .layout { grid-template-columns: 1fr; }
+    .side { position: static; border-top: 1px solid var(--line); padding-top: var(--space-5); }
+    .side ul { display: flex; flex-wrap: wrap; gap: 0 var(--space-4); }
+    .side li a { min-height: var(--target); }
+  }
+</style>

@@ -2,7 +2,23 @@ import { useCallback, useEffect, useId, useMemo, useRef, useState } from 'react'
 import { filterItems, getStaticItems, type CommandGroup, type CommandItem } from './command-items';
 import './command-menu.css';
 
-const GROUP_ORDER: CommandGroup[] = ['Sections', 'Actions', 'Posts'];
+const GROUP_ORDER: CommandGroup[] = ['Sections', 'Pages', 'Actions'];
+
+type PagefindResult = { url: string; excerpt: string; meta: { title?: string } };
+type Pagefind = { search: (q: string) => Promise<{ results: { data: () => Promise<PagefindResult> }[] }> };
+let pagefind: Promise<Pagefind | null> | undefined;
+/** Pagefind's index is written to dist/pagefind/ after each build. It doesn't exist in dev, so search falls back to sections only. */
+function loadPagefind(): Promise<Pagefind | null> {
+  const url = '/pagefind/pagefind.js';
+  return (pagefind ??= (import(/* @vite-ignore */ url) as Promise<Pagefind>).catch(() => null));
+}
+const stripTags = (html: string) => {
+  const d = document.createElement('div');
+  d.innerHTML = html;
+  return (d.textContent ?? '').replace(/\s+/g, ' ').trim();
+};
+/** "/blog/x/index.html" or "/blog/x/" → "/blog/x" */
+const cleanUrl = (u: string) => u.replace(/\/index\.html$|\.html$/, '').replace(/\/$/, '') || '/';
 
 function isTypingTarget(el: EventTarget | null): boolean {
   if (!(el instanceof HTMLElement)) return false;
@@ -20,13 +36,38 @@ export default function CommandMenu() {
   const listId = useId();
   const staticItems = useMemo(getStaticItems, []);
 
+  const [found, setFound] = useState<CommandItem[]>([]);
+
+  // Full-text search over posts and case studies (Pagefind), after a short pause in typing
+  useEffect(() => {
+    const q = query.trim();
+    if (!open || q.length < 2) { setFound([]); return; }
+    let cancelled = false;
+    const t = setTimeout(async () => {
+      const pf = await loadPagefind();
+      if (!pf || cancelled) return;
+      const res = await pf.search(q);
+      const data = await Promise.all(res.results.slice(0, 6).map((r) => r.data()));
+      if (cancelled) return;
+      setFound(data.map((d) => ({
+        id: `page:${d.url}`,
+        label: d.meta.title ?? cleanUrl(d.url),
+        group: 'Pages' as const,
+        href: cleanUrl(d.url),
+        hint: stripTags(d.excerpt),
+      })));
+    }, 120);
+    return () => { cancelled = true; clearTimeout(t); };
+  }, [query, open]);
+
   const results = useMemo(() => {
-    const filtered = filterItems(staticItems, query);
+    const filtered = [...filterItems(staticItems, query), ...found];
     return GROUP_ORDER.flatMap((g) => filtered.filter((i) => i.group === g));
-  }, [staticItems, query]);
+  }, [staticItems, query, found]);
 
   const show = useCallback((trigger?: HTMLElement | null) => {
     returnFocus.current = trigger ?? (document.activeElement as HTMLElement | null);
+    void loadPagefind(); // warm the search index while the reader starts typing
     setQuery('');
     setActive(0);
     setStatus('');

@@ -1,0 +1,18 @@
+---
+import PostList from '../blog/PostList.astro';
+import { getPosts } from '../../lib/posts';
+const latest = (await getPosts()).slice(0, 3);
+---
+
+{latest.length > 0 ? (
+  <PostList posts={latest} />
+) : (
+  <p class="empty">No posts yet. The first ones are being written, and they'll show up here and in the <a href="/rss.xml">RSS feed</a>.</p>
+)}
+<p class="all"><a href="/blog">All posts</a></p>
+
+<style>
+  .empty { margin: 0; color: var(--muted); max-width: var(--measure-ui); }
+  .all { margin: var(--space-4) 0 0; }
+  .all a { display: inline-flex; align-items: center; min-height: var(--target); font-weight: 600; }
+</style>

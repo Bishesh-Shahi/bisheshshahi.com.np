@@ -1,0 +1,37 @@
+---
+/**
+ * <Callout type="note|tip|warning" title="Optional">…</Callout>
+ * Available in every post without importing it (passed in by the post page).
+ */
+interface Props {
+  type?: 'note' | 'tip' | 'warning';
+  title?: string;
+}
+const { type = 'note', title } = Astro.props;
+const label = title ?? { note: 'Note', tip: 'Tip', warning: 'Warning' }[type];
+---
+
+<aside class:list={['callout', `callout--${type}`]} aria-label={label}>
+  <p class="callout-title">{label}</p>
+  <div class="callout-body"><slot /></div>
+</aside>
+
+<style>
+  .callout {
+    --c: var(--silver);
+    margin-block: var(--space-5);
+    padding: var(--space-4) var(--space-5);
+    border-left: 3px solid var(--c);
+    background: color-mix(in srgb, var(--c) 8%, var(--surface));
+    border-radius: 0 var(--radius-control) var(--radius-control) 0;
+    font-family: var(--font-sans);
+    font-size: var(--step--1);
+    line-height: 1.6;
+  }
+  .callout--tip { --c: var(--gold); }
+  .callout--warning { --c: var(--bronze); }
+  .callout-title { margin: 0 0 var(--space-1); font-weight: 650; color: var(--c); }
+  .callout-body :global(> :first-child) { margin-top: 0; }
+  .callout-body :global(> :last-child) { margin-bottom: 0; }
+  .callout-body :global(p) { margin: var(--space-2) 0; }
+</style>

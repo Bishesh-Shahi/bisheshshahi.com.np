@@ -1,0 +1,20 @@
+---
+import FilteredPosts from '../../../components/blog/FilteredPosts.astro';
+import { getPosts, type Post } from '../../../lib/posts';
+import { slugify } from '../../../lib/blog-utils';
+
+export async function getStaticPaths() {
+  const posts = await getPosts();
+  const names = [...new Set(posts.map((p) => p.data.series).filter((s): s is string => !!s))];
+  return names.map((name) => ({
+    params: { series: slugify(name) },
+    // a series reads in order: oldest first
+    props: { name, posts: posts.filter((p) => p.data.series === name).reverse() },
+  }));
+}
+
+interface Props { name: string; posts: Post[] }
+const { name, posts } = Astro.props;
+---
+
+<FilteredPosts kind="Series" name={name} posts={posts} description={`Every post in the ${name} series, in reading order.`} />
