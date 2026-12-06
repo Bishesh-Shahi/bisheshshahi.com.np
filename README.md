@@ -49,6 +49,8 @@ last-pushed if the build is over a day old.
 
 ## Deploy (GitHub Pages)
 
+Live at https://www.bisheshshahi.com.np from the `Bishesh-Shahi/bisheshshahi.com.np` repo (set up on 2026-12-05; DNS goes through Cloudflare). The steps below are for reference if you ever set it up again.
+
 `.github/workflows/deploy.yml` builds and deploys on every push to `main`, daily at 06:00 UTC (so repo data stays
 current) and on demand from the Actions tab. One-time setup:
 
@@ -173,7 +175,7 @@ Visual effects → Animation effects** (off means reduced motion). `/?hero=force
 - **Pin repos**: `pinned` in `src/config/github.ts` is empty, so Open source shows a placeholder.
 - **Blog**: the two posts are `draft: true` seeds written from your résumé topics. Rewrite them in your own words and experience, then publish.
 - **Comments** (optional): Giscus is built but off. Steps are in `src/config/blog.ts`.
-- **Deploy**: nothing has been pushed or deployed yet; follow [Deploy](#deploy-github-pages).
+- **Old site**: the previous portfolio is still in the `portfolioWebsite` repo (domain removed, Pages still on at its github.io address). Archive it or turn its Pages off when you like.
 - **Real-device check**: the live 3D hero was tested with software rendering in headless Chrome and in the desktop app. Check it on a real GPU and a real phone.
 - **Flaky test**: "hold to promote" in the craft demo failed once when the whole suite ran under load, then passed on reruns.
 - Lighthouse SEO is 66 on draft posts and the 404 page. That's expected: both are deliberately `noindex`.
