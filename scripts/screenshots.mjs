@@ -31,19 +31,18 @@ for (const path of pages) {
       await page.goto(base + path, { waitUntil: 'networkidle' });
       // Let entrance animations settle
       await page.waitForTimeout(800);
-      // If the live 3D hero is starting, wait for it to finish assembling (or fall back) before capturing
+      // If the live refinery is starting, wait until it is live (or has fallen back to the still) before capturing
       await page
         .waitForFunction(
           () => {
             const h = document.documentElement.dataset.hero;
-            const s = document.querySelector('[data-hero-stages]')?.getAttribute('data-stage');
-            return !h || (h === 'live' && (s === 'gold' || s === 'done'));
+            return !h || h === 'live';
           },
           null,
           { timeout: 12000 },
         )
         .catch(() => {});
-      await page.waitForTimeout(1200);
+      await page.waitForTimeout(1200); // covers the 400ms still → live cross-fade
       const name = (path === '/' ? 'home' : path.replace(/^\/|\/$/g, '').replace(/\//g, '_')) + `-${width}-${scheme}${reduced ? '-reduced' : ''}.png`;
       await page.screenshot({ path: `screenshots/${label}/${name}`, fullPage: true });
       await ctx.close();
