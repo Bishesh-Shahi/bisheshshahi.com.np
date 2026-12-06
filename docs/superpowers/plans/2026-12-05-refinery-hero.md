@@ -251,3 +251,18 @@
 - [ ] **Step 6: Check bundle size.** In the network panel, the hero's downloads after `load` total ≤ 350 KB transferred.
 - [ ] **Step 7: Check reduced motion.** With `reducedMotion: 'reduce'`, the still shows, there's no canvas, and the caption shows labels only.
 - [ ] **Step 8: Commit.** Do not push; pushing publishes the site, and Bishesh decides when.
+
+### Task 6: Real photo in the Contact section (blocked until Bishesh sends the new photo)
+
+**Files:**
+- Source: the new photo, saved in `private/` (git-ignored). The original never leaves `private/`.
+- Create: `public/me/bishesh-{320,640}.{avif,webp}` (cropped head and shoulders, 4:5).
+- Modify: `src/components/home/Contact.astro`, `scripts/refinery/encode.mjs` (or a small `scripts/photo/encode.mjs`), `tests/e2e/home.spec.ts`.
+
+- [ ] **Step 1: Write the failing e2e test** `contact shows a photo of Bishesh with alt text, sized without layout shift`. It asserts that `#contact img` has `alt` "Bishesh Shahi", `width` and `height` attributes, and `loading="lazy"`.
+- [ ] **Step 2: Crop and encode** with sharp: a 4:5 crop centred on the face, metadata stripped (no EXIF or GPS), and each file ≤ 60 KB.
+- [ ] **Step 3: Add the photo to `Contact.astro`.**
+  - Use a `<picture>` beside the heading and email. On wide screens it sits in a two-column grid; on screens narrower than 860 px it stacks above the text.
+  - Corner radius `var(--radius-2)`, no filters.
+- [ ] **Step 4: Run** the e2e tests → PASS. Check that axe is clean and the screenshots at 4 widths × 2 themes look right.
+- [ ] **Step 5: Commit.**
