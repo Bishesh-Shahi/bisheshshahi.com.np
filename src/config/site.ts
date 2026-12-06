@@ -1,6 +1,6 @@
 /**
  * Site-wide settings. Edit this file to change your name, links, email,
- * Medium username or feature flags — no component changes needed.
+ * or feature flags — no component changes needed.
  */
 export const site = {
   name: 'Bishesh Shahi',
@@ -20,7 +20,7 @@ export const site = {
     linkedin: 'https://www.linkedin.com/in/bisheshshahi',
     scholar: 'https://scholar.google.com/citations?user=lRLBzpkAAAAJ',
   },
-  /** Your Medium username without the @. Leave empty to turn Medium sync off. */
+  /** Your Medium username without the @. Reserved: Medium import is not built yet (see README, "What's left"). */
   medium: { username: '' },
   /** Giscus comments on blog posts (GitHub Discussions). Off by default. */
   comments: {

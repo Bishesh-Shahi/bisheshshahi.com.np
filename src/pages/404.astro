@@ -1,0 +1,27 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+---
+
+<BaseLayout title="Page not found" description="This page doesn't exist.">
+  <meta slot="head" name="robots" content="noindex" />
+  <section class="nf container">
+    <h1>This page doesn’t exist</h1>
+    <p class="lede">The link may be old, or the address mistyped. Posts and case studies keep their addresses, so a search usually finds what you were after.</p>
+    <ul class="ways">
+      <li><a class="btn btn--primary" href="/">Go to the home page</a></li>
+      <li><a class="btn" href="/blog">Browse the blog</a></li>
+      <li><button type="button" class="btn" data-cmdk-trigger>Search the site</button></li>
+    </ul>
+  </section>
+</BaseLayout>
+
+<style>
+  .nf {
+    padding-block: clamp(4rem, 14vh, 9rem);
+    max-width: 44rem;
+    margin-inline: auto;
+  }
+  h1 { font-size: var(--step-4, 2.5rem); line-height: 1.1; margin: 0 0 1rem; }
+  .lede { color: var(--muted); max-width: 52ch; margin: 0 0 2rem; }
+  .ways { list-style: none; padding: 0; margin: 0; display: flex; flex-wrap: wrap; gap: 0.75rem; }
+</style>

@@ -4,7 +4,7 @@ on:
   push:
     branches: [main]
   schedule:
-    # Daily rebuild so GitHub projects and Medium posts stay current (06:00 UTC)
+    # Daily rebuild so GitHub projects stay current (06:00 UTC)
     - cron: '0 6 * * *'
   workflow_dispatch:
 

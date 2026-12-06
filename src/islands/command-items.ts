@@ -37,9 +37,9 @@ export function getStaticItems(): CommandItem[] {
         await navigator.clipboard.writeText(site.email);
       },
     },
-    { id: 'theme-light', label: 'Theme: light', group: 'Actions', keywords: ['appearance', 'mode'], run: () => setTheme('light') },
-    { id: 'theme-dark', label: 'Theme: dark', group: 'Actions', keywords: ['appearance', 'mode', 'night'], run: () => setTheme('dark') },
-    { id: 'theme-system', label: 'Theme: match system', group: 'Actions', keywords: ['appearance', 'mode', 'auto'], run: () => setTheme('system') },
+    { id: 'theme-light', label: 'Theme: light', group: 'Actions', keywords: ['appearance', 'mode'], run: () => { setTheme('light'); } },
+    { id: 'theme-dark', label: 'Theme: dark', group: 'Actions', keywords: ['appearance', 'mode', 'night'], run: () => { setTheme('dark'); } },
+    { id: 'theme-system', label: 'Theme: match system', group: 'Actions', keywords: ['appearance', 'mode', 'auto'], run: () => { setTheme('system'); } },
     { id: 'github', label: 'GitHub profile', group: 'Actions', href: site.links.github, keywords: ['code', 'repos'] },
     { id: 'linkedin', label: 'LinkedIn profile', group: 'Actions', href: site.links.linkedin },
     { id: 'scholar', label: 'Google Scholar', group: 'Actions', href: site.links.scholar, keywords: ['papers', 'citations'] },

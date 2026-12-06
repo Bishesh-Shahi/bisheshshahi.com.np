@@ -15,7 +15,7 @@ const path = Astro.url.pathname;
       <ul>
         {site.nav.map((item) => (
           <li>
-            <a href={item.href} aria-current={item.href === path || (item.href !== '/' && !item.href.includes('#') && path.startsWith(item.href)) ? 'page' : undefined}>
+            <a href={item.href} aria-current={!item.href.includes('#') && path.startsWith(item.href) ? 'page' : undefined}>
               {item.label}
             </a>
           </li>

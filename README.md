@@ -9,7 +9,56 @@ npm run build          # production build into dist/ (drafts excluded), then Pag
 npm run preview        # serve dist/
 ```
 
-The full guide (editing content, pinned repos, deploying) arrives in the final phase. The blog and publications guides are below.
+Needs Node 24. To see it on your phone, run `npm run build`, then
+`HOST=0.0.0.0 node scripts/serve-static.mjs dist 4330` (PowerShell: `$env:HOST='0.0.0.0'; node scripts/serve-static.mjs dist 4330`)
+and open `http://<this PC's Wi-Fi IP>:4330` on a phone on the same Wi-Fi. Windows may ask you to allow Node through the firewall.
+
+## Edit your content
+
+Everything you'd want to change lives in data files. You never need to touch a component.
+
+| What | File | Notes |
+| --- | --- | --- |
+| Name, email, links, headline, availability | `src/config/site.ts` | Also the résumé summary and the nav |
+| Impact numbers (count-up strip) | `src/data/impact.yaml` | Each needs a `source`: the résumé line it comes from |
+| Work history (timeline **and** /resume) | `src/data/experience.yaml` | Newest first. `**bold**` works; `tech` lists show under each bullet |
+| Toolbox | `src/data/skills.yaml` | Groups, in display order |
+| Case studies | `src/content/projects/*.md` | Frontmatter holds metrics, stack and the diagram (`flow`); the body is the write-up. A new file becomes `/projects/<file-name>` |
+| Publications | `src/data/publications.json` | See [Publications](#publications) |
+| Blog posts | `src/content/blog/*.mdx` | See [Blog](#blog) |
+| Open-source repos | `src/config/github.ts` | See below |
+| Résumé PDF | not published | The PDF contains your phone number, so it stays in `private/`. `/resume` is an HTML page with a "Save as PDF" button |
+
+Rules the build enforces: a typo in any frontmatter or data file stops the build with a message naming the field, and
+`scripts/check-no-phone.mjs` fails the build if your phone number appears anywhere in the output.
+
+### Pin GitHub repos
+
+Open `src/config/github.ts`:
+
+```ts
+pinned: ['claims-lakehouse-demo', 'phi-redactor'],  // order here = order on the page
+hide: [],               // never shown, even with showUnpinned
+showUnpinned: false,    // true lists your other recent public repos too
+```
+
+Each pinned repo gets a card (language, stars, last push, topics, README image if there is one) and its own page at
+`/projects/oss/<repo>`, generated from its README. Repos are fetched from the GitHub API at build time. Locally, set the
+`GITHUB_TOKEN` environment variable in your shell for a higher rate limit (optional; never put it in a committed file). Visitors' browsers refresh stars and
+last-pushed if the build is over a day old.
+
+## Deploy (GitHub Pages)
+
+`.github/workflows/deploy.yml` builds and deploys on every push to `main`, daily at 06:00 UTC (so repo data stays
+current) and on demand from the Actions tab. One-time setup:
+
+1. Create a GitHub repository and push this folder to `main`. `private/`, `.env` and build output are git-ignored.
+2. In the repository: **Settings → Pages → Source: GitHub Actions**.
+3. Optional: **Settings → Secrets → Actions →** add `PRIVATE_PHONE` with your number, so the build guard catches it in any format.
+4. Custom domain: `public/CNAME` already holds `www.bisheshshahi.com.np`. At your DNS provider, add a `CNAME` record
+   `www` → `<your-github-username>.github.io`. Then in **Settings → Pages**, enter the domain and tick **Enforce HTTPS** once the certificate is issued.
+
+The workflow's own `GITHUB_TOKEN` is provided by GitHub; there's nothing to create.
 
 ## Blog
 
@@ -99,9 +148,32 @@ Giscus comments (GitHub Discussions) are built in but off. To turn them on, foll
 
 `src/data/publications.json` holds the Research section. To refresh citation counts, copy your Google Scholar profile page into `scripts/publications/paste.txt` and run `npm run pubs:import` (add `--dry-run` to preview). Details are at the top of `scripts/publications/import.mjs`.
 
-## Tests
+## Tests and checks
 
 ```sh
+npx astro check            # types
 npm run test:unit
-npm run test:e2e        # builds the drafts site too; runs post tests against it
+npm run test:e2e           # builds the drafts site too; runs post tests against it
+node scripts/screenshots.mjs <label> / /blog   # 1440/1024/768/390 × light/dark into screenshots/<label>/
+node scripts/lighthouse.mjs / /blog            # fails below 95 in any category
 ```
+
+Run the last two with `npm run preview` going. In Git Bash, prefix them with `MSYS_NO_PATHCONV=1`, or the `/paths` get rewritten.
+
+## The 3D hero
+
+The portrait assembles from data blocks in WebGL only when the device can take it: no reduced-motion setting,
+no Data Saver, more than 4 cores and 4 GB, WebGL2, and above about 25 fps once it's running. Everyone else gets the still image,
+which is the same picture. If you don't see it move on your own computer, check Windows **Settings → Accessibility →
+Visual effects → Animation effects** (off means reduced motion). `/?hero=force` skips the speed checks, for testing.
+
+## What's left
+
+- **Medium import**: not built. It needs your Medium username; `site.medium.username` is reserved for it.
+- **Pin repos**: `pinned` in `src/config/github.ts` is empty, so Open source shows a placeholder.
+- **Blog**: the two posts are `draft: true` seeds written from your résumé topics. Rewrite them in your own words and experience, then publish.
+- **Comments** (optional): Giscus is built but off. Steps are in `src/config/blog.ts`.
+- **Deploy**: nothing has been pushed or deployed yet; follow [Deploy](#deploy-github-pages).
+- **Real-device check**: the live 3D hero was tested with software rendering in headless Chrome and in the desktop app. Check it on a real GPU and a real phone.
+- **Flaky test**: "hold to promote" in the craft demo failed once when the whole suite ran under load, then passed on reruns.
+- Lighthouse SEO is 66 on draft posts and the 404 page. That's expected: both are deliberately `noindex`.

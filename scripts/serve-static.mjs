@@ -3,6 +3,7 @@
  * Minimal static file server for a built folder (used for the drafts preview, since Astro
  * runs one preview server per project). Local use only.
  *   node scripts/serve-static.mjs <dir> [port]
+ *   HOST=0.0.0.0 node scripts/serve-static.mjs dist 4330   (reachable from a phone on the same Wi-Fi)
  */
 import { createServer } from 'node:http';
 import { readFile, stat } from 'node:fs/promises';
@@ -10,6 +11,7 @@ import { extname, join, normalize, resolve, sep } from 'node:path';
 
 const root = resolve(process.argv[2] ?? 'dist');
 const port = Number(process.argv[3] ?? 4322);
+const host = process.env.HOST ?? 'localhost';
 const types = {
   '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.mjs': 'text/javascript', '.css': 'text/css',
   '.json': 'application/json', '.xml': 'application/xml', '.svg': 'image/svg+xml', '.png': 'image/png',
@@ -36,4 +38,4 @@ createServer(async (req, res) => {
   }
   res.writeHead(200, { 'Content-Type': types[extname(file)] ?? 'application/octet-stream' });
   res.end(await readFile(file));
-}).listen(port, 'localhost', () => console.log(`Serving ${root} at http://localhost:${port}`));
+}).listen(port, host, () => console.log(`Serving ${root} at http://${host}:${port}`));
