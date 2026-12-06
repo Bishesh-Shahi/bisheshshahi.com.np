@@ -164,10 +164,30 @@ Run the last two with `npm run preview` going. In Git Bash, prefix them with `MS
 
 ## The 3D hero
 
-The portrait assembles from data blocks in WebGL only when the device can take it: no reduced-motion setting,
-no Data Saver, more than 4 cores and 4 GB, WebGL2, and above about 25 fps once it's running. Everyone else gets the still image,
-which is the same picture. If you don't see it move on your own computer, check Windows **Settings → Accessibility →
+The hero is a miniature data refinery: raw blocks pour from a hopper, duplicates dissolve at the dedupe beam, the
+schema press squares the rest into cubes, and the PHI gate turns them gold (or frosted, when a field was masked).
+The data on the hover rows is illustrative. The design is in `docs/superpowers/specs/2026-12-05-refinery-hero-design.md`.
+
+It plays live in WebGL only when the device can take it: no reduced-motion setting, no Data Saver, more than 4 cores
+and 4 GB, WebGL2, and above about 25 fps once it's running. Everyone else gets the still image, which is the same
+scene rendered in Blender. If you don't see it move on your own computer, check Windows **Settings → Accessibility →
 Visual effects → Animation effects** (off means reduced motion). `/?hero=force` skips the speed checks, for testing.
+Hold the pointer on it, or focus it and hold Space, to speed it up.
+
+| File | What it is |
+| --- | --- |
+| `src/components/home/Hero.astro` | Layers (still, back plate, canvas, fore plate), controls and the start-up checks |
+| `src/scripts/hero/refinery-sim.ts` | The moving blocks: a seeded simulation with no rendering, unit-tested |
+| `src/scripts/hero/RefineryScene.ts` | Three.js renderer: Blender's camera, instanced blocks shaded with baked matcaps |
+| `public/hero/refinery.json` | Camera, belt and station positions exported from Blender |
+| `public/hero/refinery-{light,dark}-*` | Back/fore plates, stills and matcap atlases, per theme |
+| `scripts/refinery/export.py`, `encode.mjs` | Re-render and re-encode all of the above |
+
+**Changing the scene.** The `.blend` is kept privately (`private/refinery.blend`, not committed). Edit it in
+Blender 4.x, save, then run `blender -b private/refinery.blend -P scripts/refinery/export.py -- --out C:/tmp/refinery-out`
+(Cycles renders take a few minutes on a GPU). Then run `node scripts/refinery/encode.mjs C:/tmp/refinery-out` and
+`npm run test:unit`: `tests/unit/refinery-assets.test.mjs` checks the JSON and the size budgets. If you move a
+station in Blender, the simulation picks up the new positions from `refinery.json`.
 
 ## What's left
 
