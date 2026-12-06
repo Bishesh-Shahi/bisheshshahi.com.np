@@ -41,7 +41,10 @@ export interface RefineryHandle {
   play(): void;
   pause(): void;
   readonly playing: boolean;
-  setDark(dark: boolean): Promise<void>;
+  /** Fetch and decode a theme's matcaps without showing them. */
+  loadTheme(dark: boolean): Promise<void>;
+  /** Switch the blocks to a theme loaded with loadTheme, in the same frame as the caller swaps the plates. */
+  applyTheme(dark: boolean): void;
   setHolding(on: boolean): void;
   readonly speed: number;
   dispose(): void;
@@ -100,6 +103,9 @@ function shadowTexture() {
   return new CanvasTexture(c);
 }
 
+/** Give the main thread back between start-up steps, so none of them is one long task (input stays responsive). */
+const yieldToMain = () => new Promise<void>((r) => setTimeout(r, 0));
+
 export async function createRefinery({ container, dark, onCounts, onHover, onPerf }: RefineryOptions): Promise<RefineryHandle> {
   const data: RefineryData = await fetch('/hero/refinery.json').then((r) => {
     if (!r.ok) throw new Error(`refinery.json ${r.status}`);
@@ -108,10 +114,12 @@ export async function createRefinery({ container, dark, onCounts, onHover, onPer
 
   const loader = new TextureLoader();
   const atlases = new Map<boolean, Promise<Texture>>();
+  const ready = new Map<boolean, Texture>();
   const atlas = (isDark: boolean) => {
     if (!atlases.has(isDark)) {
       atlases.set(isDark, loader.loadAsync(`/hero/refinery-${isDark ? 'dark' : 'light'}-matcaps.png`).then((t) => {
         t.colorSpace = NoColorSpace; // the PNG already holds display colours
+        ready.set(isDark, t);
         return t;
       }));
     }
@@ -130,11 +138,13 @@ export async function createRefinery({ container, dark, onCounts, onHover, onPer
     endX: data.belt.endX,
   });
   sim.prewarm(20_000);
+  await yieldToMain();
   const lookIndex = Object.fromEntries(data.looks.map((l, i) => [l, i])) as Record<Look, number>;
 
   // --- scene ---
   const scene = new Scene();
   const uniforms = { uAtlas: { value: await atlas(dark) }, uCells: { value: data.looks.length } };
+  container.dataset.atlas = dark ? 'dark' : 'light'; // which matcaps the blocks use (read by the tests)
   const geo = new RoundedBoxGeometry(1, 1, 1, 2, 0.035);
   const aLook = new InstancedBufferAttribute(new Float32Array(MAX_BLOCKS), 1).setUsage(DynamicDrawUsage);
   const aAlpha = new InstancedBufferAttribute(new Float32Array(MAX_BLOCKS), 1).setUsage(DynamicDrawUsage);
@@ -161,6 +171,7 @@ export async function createRefinery({ container, dark, onCounts, onHover, onPer
   camera.quaternion.copy(new Quaternion().fromArray(data.camera.quaternion));
   camera.updateMatrixWorld();
 
+  await yieldToMain();
   const renderer = new WebGLRenderer({ antialias: true, alpha: true, powerPreference: 'high-performance' });
   renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
   renderer.setClearColor(0x000000, 0);
@@ -254,6 +265,7 @@ export async function createRefinery({ container, dark, onCounts, onHover, onPer
     const resting = !holding && now - lastInteract > REST_AFTER_MS;
     motion += ((resting ? 0 : 1) - motion) * (1 - Math.exp(-dt / 200));
     sim.step(dt * motion, holding);
+    container.dataset.speed = (sim.speed * motion).toFixed(1); // speed readout, written only while frames run
     draw();
     if (pointer) hover();
 
@@ -276,14 +288,22 @@ export async function createRefinery({ container, dark, onCounts, onHover, onPer
   const onVis = () => { visible = document.visibilityState === 'visible'; if (visible) kick(); };
   document.addEventListener('visibilitychange', onVis);
 
+  await yieldToMain();
+  await renderer.compileAsync(scene, camera); // shaders compile off the main thread where the driver allows
   draw();
 
   const handle: RefineryHandle = {
     play() { playing = true; wake(); },
     pause() { playing = false; if (raf) cancelAnimationFrame(raf); raf = 0; },
     get playing() { return playing; },
-    async setDark(isDark: boolean) {
-      uniforms.uAtlas.value = await atlas(isDark);
+    async loadTheme(isDark: boolean) {
+      await atlas(isDark);
+    },
+    applyTheme(isDark: boolean) {
+      const t = ready.get(isDark);
+      if (!t) throw new Error('applyTheme before loadTheme');
+      uniforms.uAtlas.value = t;
+      container.dataset.atlas = isDark ? 'dark' : 'light';
       draw();
     },
     setHolding(on: boolean) { holding = on; wake(); },

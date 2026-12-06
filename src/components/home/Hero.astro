@@ -50,7 +50,7 @@ const ALT = 'A miniature data refinery: raw blocks pour in, pass a dedupe beam, 
       ))}
       <img class="hero-plate" data-hero-back alt="" width="960" height="1056" decoding="async" hidden />
       <img class="hero-plate hero-plate--fore" data-hero-fore alt="" aria-hidden="true" width="960" height="1056" decoding="async" hidden />
-      <button type="button" class="icon-btn hero-pause" data-hero-pause aria-pressed="false" hidden>
+      <button type="button" class="icon-btn hero-pause" data-hero-pause hidden>
         <svg class="i-pause" width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="6" y="5" width="4" height="14" rx="1"></rect><rect x="14" y="5" width="4" height="14" rx="1"></rect></svg>
         <svg class="i-play" width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5.5v13a1 1 0 0 0 1.5.86l10.5-6.5a1 1 0 0 0 0-1.72L9.5 4.64A1 1 0 0 0 8 5.5Z"></path></svg>
         <span class="visually-hidden">Pause refinery animation</span>
@@ -140,9 +140,13 @@ const ALT = 'A miniature data refinery: raw blocks pour in, pass a dedupe beam, 
           if (!tip || !tipRow) return;
           if (!hit) { tip.hidden = true; return; }
           tipRow.textContent = hit.row;
-          tip.style.setProperty('--x', `${hit.x}px`);
-          tip.style.setProperty('--y', `${hit.y}px`);
           tip.hidden = false;
+          // keep the whole row inside the scene (and so on screen), however near the edge the block is
+          const half = tip.offsetWidth / 2;
+          const w = box.clientWidth;
+          const x = w <= half * 2 ? w / 2 : Math.min(Math.max(hit.x, half), w - half);
+          tip.style.setProperty('--x', `${x}px`);
+          tip.style.setProperty('--y', `${hit.y}px`);
         },
         onPerf: (avg) => {
           // below ~25fps after warm-up: this device should get the still image instead
@@ -155,12 +159,6 @@ const ALT = 'A miniature data refinery: raw blocks pour in, pass a dedupe beam, 
       fore.hidden = false;
       root.dataset.hero = 'live'; // CSS cross-fades the still out and the plates + canvas in
 
-      // speed readout (used by the tests)
-      const speedTick = () => {
-        box.dataset.speed = hero.speed.toFixed(1);
-        if (root.dataset.hero === 'live') requestAnimationFrame(speedTick);
-      };
-      requestAnimationFrame(speedTick);
 
       // hold to speed up: the pointer anywhere on the scene, or Space while the scene itself has focus
       let keyHeld = false;
@@ -187,13 +185,19 @@ const ALT = 'A miniature data refinery: raw blocks pour in, pass a dedupe beam, 
       });
       box.addEventListener('blur', () => { keyHeld = false; sync(); });
 
-      // theme: load the other set first, then swap plates and matcaps together
-      window.addEventListener('theme:change', async (e) => {
-        const d = (e as CustomEvent<{ dark: boolean }>).detail.dark;
-        await Promise.all([loadImg(plate('back', d)), loadImg(plate('fore', d)), hero.setDark(d)]);
+      // theme: load all three (both plates and the matcaps) first, then swap them in one go.
+      // Only the latest request applies, so a quick dark → light never ends on the dark set.
+      let wanted = dark;
+      const applyTheme = async (d: boolean) => {
+        wanted = d;
+        await Promise.all([loadImg(plate('back', d)), loadImg(plate('fore', d)), hero.loadTheme(d)]);
+        if (d !== wanted) return;
+        hero.applyTheme(d);
         back.src = plate('back', d);
         fore.src = plate('fore', d);
-      });
+      };
+      window.addEventListener('theme:change', (e) => applyTheme((e as CustomEvent<{ dark: boolean }>).detail.dark));
+      if (isDark() !== dark) applyTheme(isDark()); // the theme changed while the scene was starting
 
       if (pauseBtn) {
         pauseBtn.hidden = false;
@@ -201,7 +205,7 @@ const ALT = 'A miniature data refinery: raw blocks pour in, pass a dedupe beam, 
           const pause = hero.playing;
           if (pause) hero.pause();
           else hero.play();
-          pauseBtn.setAttribute('aria-pressed', String(pause));
+          pauseBtn.toggleAttribute('data-paused', pause); // the label carries the state; this only swaps the icon
           const label = pauseBtn.querySelector('.visually-hidden');
           if (label) label.textContent = pause ? 'Play refinery animation' : 'Pause refinery animation';
         });
@@ -321,7 +325,10 @@ const ALT = 'A miniature data refinery: raw blocks pour in, pass a dedupe beam, 
     font: 450 var(--step--1) / 1.35 var(--font-sans);
     color: var(--text);
     pointer-events: none;
-    white-space: nowrap;
+    /* one line where it fits; wraps rather than spill past the scene on a phone */
+    width: max-content;
+    max-width: 100%;
+    box-sizing: border-box;
   }
   .hero-tip[hidden] { display: none; }
   .tip-note { color: var(--muted); font-size: 0.85em; }
@@ -341,8 +348,8 @@ const ALT = 'A miniature data refinery: raw blocks pour in, pass a dedupe beam, 
     .hero-pause { color: var(--text); border-color: var(--line); background: color-mix(in srgb, var(--bg) 80%, transparent); }
   }
   .hero-pause .i-play { display: none; }
-  .hero-pause[aria-pressed='true'] .i-play { display: block; }
-  .hero-pause[aria-pressed='true'] .i-pause { display: none; }
+  .hero-pause[data-paused] .i-play { display: block; }
+  .hero-pause[data-paused] .i-pause { display: none; }
   .hero-pause[hidden] { display: none; }
 
   @media (max-width: 860px) {

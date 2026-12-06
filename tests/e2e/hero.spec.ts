@@ -78,11 +78,12 @@ test('capable device: live starts, counters tick up with gold ≤ deduped ≤ ra
   const pause = page.locator('[data-hero-pause]');
   await expect(pause).toBeVisible();
   expect((await pause.boundingBox())!.width).toBeGreaterThanOrEqual(44);
+  // the label alone carries the state: "Play…" with aria-pressed would read as "Play, pressed"
+  await expect(pause).not.toHaveAttribute('aria-pressed', /.*/);
   await pause.click();
-  await expect(pause).toHaveAttribute('aria-pressed', 'true');
   await expect(pause).toHaveAccessibleName('Play refinery animation');
+  await expect(pause).not.toHaveAttribute('aria-pressed', /.*/);
   await pause.click();
-  await expect(pause).toHaveAttribute('aria-pressed', 'false');
   await expect(pause).toHaveAccessibleName('Pause refinery animation');
   expect(errors).toEqual([]);
 });
@@ -144,4 +145,101 @@ test('switching the theme while live swaps the plates to the dark set', async ({
   await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
   await expect(page.locator('[data-hero-back]')).toHaveAttribute('src', /-dark-/, { timeout: 5000 });
   await expect(page.locator('[data-hero-fore]')).toHaveAttribute('src', /-dark-/);
+});
+
+// --- final-review fixes ---
+
+const slow = (page: Page, glob: string, ms: number) =>
+  page.route(glob, async (route) => { await new Promise((r) => setTimeout(r, ms)); await route.continue(); });
+
+const toDark = async (page: Page) => {
+  const toggle = page.locator('[data-theme-toggle]').first();
+  await toggle.click(); // system → light
+  await toggle.click(); // light → dark
+};
+
+test('theme swap: blocks keep the old matcaps until the new plates are ready, then everything swaps together', async ({ page }) => {
+  await page.emulateMedia({ colorScheme: 'light' });
+  await goLive(page);
+  const scene = page.locator('[data-hero-scene]');
+  await expect(scene).toHaveAttribute('data-atlas', 'light');
+  await slow(page, '**/hero/refinery-dark-back.webp', 1500);
+  await toDark(page);
+  await page.waitForTimeout(800); // dark matcaps have arrived by now; the back plate has not
+  await expect(scene).toHaveAttribute('data-atlas', 'light');
+  await expect(page.locator('[data-hero-back]')).toHaveAttribute('src', /-light-/);
+  await expect(scene).toHaveAttribute('data-atlas', 'dark', { timeout: 5000 });
+  await expect(page.locator('[data-hero-back]')).toHaveAttribute('src', /-dark-/);
+  await expect(page.locator('[data-hero-fore]')).toHaveAttribute('src', /-dark-/);
+});
+
+test('toggling dark and straight back to light leaves the light set in place', async ({ page }) => {
+  await page.emulateMedia({ colorScheme: 'light' });
+  await goLive(page);
+  await slow(page, '**/hero/refinery-dark-*', 1500);
+  await toDark(page);
+  await page.locator('[data-theme-toggle]').first().click(); // dark → system (light)
+  await page.waitForTimeout(2500);
+  await expect(page.locator('html')).not.toHaveAttribute('data-theme', 'dark');
+  await expect(page.locator('[data-hero-scene]')).toHaveAttribute('data-atlas', 'light');
+  await expect(page.locator('[data-hero-back]')).toHaveAttribute('src', /-light-/);
+  await expect(page.locator('[data-hero-fore]')).toHaveAttribute('src', /-light-/);
+});
+
+test('a theme change while the scene is still starting is applied once it is live', async ({ page }) => {
+  await page.emulateMedia({ colorScheme: 'light' });
+  await forceCapable(page);
+  await slow(page, '**/hero/refinery-light-back.webp', 2000);
+  const started = page.waitForRequest('**/hero/refinery-light-back.webp');
+  await page.goto('/?hero=force');
+  await started;
+  await toDark(page);
+  await expect(page.locator('html')).toHaveAttribute('data-hero', 'live', { timeout: 20000 });
+  await expect(page.locator('[data-hero-back]')).toHaveAttribute('src', /-dark-/, { timeout: 5000 });
+  await expect(page.locator('[data-hero-scene]')).toHaveAttribute('data-atlas', 'dark');
+});
+
+test('paused, the page runs no animation frames', async ({ page }) => {
+  await page.addInitScript(() => {
+    const w = window as unknown as { __raf: number };
+    w.__raf = 0;
+    const orig = window.requestAnimationFrame.bind(window);
+    window.requestAnimationFrame = (cb) => { w.__raf++; return orig(cb); };
+  });
+  await goLive(page);
+  await page.locator('[data-hero-pause]').click();
+  await page.waitForTimeout(300);
+  const a = await page.evaluate(() => (window as unknown as { __raf: number }).__raf);
+  await page.waitForTimeout(1000);
+  const b = await page.evaluate(() => (window as unknown as { __raf: number }).__raf);
+  expect(b - a).toBeLessThan(5);
+});
+
+test('on a phone the hover row stays inside the screen', async ({ page }) => {
+  test.setTimeout(60000);
+  await page.setViewportSize({ width: 390, height: 844 });
+  await goLive(page);
+  const scene = page.locator('[data-hero-scene]');
+  await scene.scrollIntoViewIfNeeded();
+  const r = (await scene.boundingBox())!;
+  let seen = 0;
+  for (let gy = 0.2; gy <= 0.85; gy += 0.065) {
+    for (let gx = 0.15; gx <= 0.85; gx += 0.1) {
+      await page.mouse.move(r.x + r.width * gx, r.y + r.height * gy);
+      await page.waitForTimeout(30);
+      // read visibility and position in one go: the block (and its row) can move on between two calls
+      const t = await page.evaluate(() => {
+        const el = document.querySelector<HTMLElement>('[data-hero-tooltip]')!;
+        if (el.hidden) return null;
+        const b = el.getBoundingClientRect();
+        return { left: b.left, right: b.right, scroll: document.documentElement.scrollWidth };
+      });
+      if (!t) continue;
+      seen++;
+      expect(t.left).toBeGreaterThanOrEqual(0);
+      expect(t.right).toBeLessThanOrEqual(390);
+      expect(t.scroll).toBeLessThanOrEqual(390);
+    }
+  }
+  expect(seen).toBeGreaterThan(0);
 });
