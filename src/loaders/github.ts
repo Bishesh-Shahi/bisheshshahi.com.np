@@ -1,6 +1,6 @@
 import type { Loader } from 'astro/loaders';
 import { github } from '../config/github';
-import { selectRepos, prepareReadme, firstImage, type ApiRepo } from '../lib/github';
+import { selectRepos, prepareReadme, firstImage, focusableTables, type ApiRepo } from '../lib/github';
 
 /**
  * Content loader for the open-source section. Runs at build time:
@@ -37,15 +37,16 @@ export function githubLoader(): Loader {
           let readme = '';
           if (repo.pinned) {
             const r = await api(`/repos/${github.username}/${repo.name}/readme`, { Accept: 'application/vnd.github.raw' });
-            if (r.ok) readme = prepareReadme(await r.text(), github.username, repo.name, repo.defaultBranch);
+            const files = github.extras[repo.name]?.files ?? {};
+            if (r.ok) readme = prepareReadme(await r.text(), github.username, repo.name, repo.defaultBranch, files);
             else logger.warn(`${repo.name}: no README (${r.status})`);
           }
-          const data = await parseData({ id: repo.name, data: { ...repo, image: firstImage(readme), hasReadme: !!readme, fetchedAt } });
+          const data = await parseData({ id: repo.name, data: { ...repo, image: firstImage(readme) || (github.extras[repo.name]?.video?.poster ?? ''), hasReadme: !!readme, fetchedAt } });
           store.set({
             id: repo.name,
             data,
             body: readme,
-            rendered: readme ? await renderMarkdown(readme) : undefined,
+            rendered: readme ? await renderMarkdown(readme).then((r) => ({ ...r, html: focusableTables(r.html) })) : undefined,
             digest: generateDigest({ ...data, readme }),
           });
         }

@@ -16,6 +16,7 @@ interface Props { repo: CollectionEntry<'repos'> }
 const { repo } = Astro.props;
 const r = repo.data;
 const { Content } = await render(repo);
+const video = github.extras[r.name]?.video;
 ---
 
 <BaseLayout title={r.name} description={r.description || `${r.name}, an open-source project by Bishesh Shahi.`}>
@@ -34,6 +35,16 @@ const { Content } = await render(repo);
         {r.homepage && <a class="btn" href={r.homepage}>Live site</a>}
       </p>
     </header>
+    {video && (
+      <figure class="tour">
+        <video controls muted playsinline preload="none" poster={video.poster} width="1280" height="720" aria-describedby="tour-caption">
+          <source src={video.webm} type="video/webm" />
+          <source src={video.mp4} type="video/mp4" />
+          <a href={video.mp4}>Download the tour video (MP4)</a>
+        </video>
+        <figcaption id="tour-caption">{video.caption}</figcaption>
+      </figure>
+    )}
     <div class="prose readme"><Content /></div>
     <p class="fine">Rendered from the repository's README at build time.</p>
   </article>
@@ -47,6 +58,9 @@ const { Content } = await render(repo);
   .lead { font-size: var(--step-1); color: var(--muted); }
   .facts { display: flex; flex-wrap: wrap; gap: var(--space-4); font-size: var(--step--1); line-height: 1.4; font-variant-numeric: tabular-nums; color: var(--muted); }
   .links { display: flex; flex-wrap: wrap; gap: var(--space-3); }
+  .tour { margin: 0 0 var(--space-7); max-width: 960px; }
+  .tour video { display: block; width: 100%; height: auto; aspect-ratio: 16 / 9; border: 1px solid var(--line); border-radius: var(--radius-card); background: var(--surface); }
+  .tour figcaption { margin-top: var(--space-3); max-width: var(--measure-ui); font-size: var(--step--1); color: var(--muted); }
   .readme { padding-top: var(--space-6); border-top: 1px solid var(--line); }
   .fine { margin-top: var(--space-8); font-size: var(--step--1); color: var(--muted); }
 </style>

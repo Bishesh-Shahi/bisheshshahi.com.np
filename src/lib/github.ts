@@ -74,10 +74,14 @@ export function selectRepos(all: ApiRepo[], sel: Selection): Repo[] {
 
 const isAbsolute = (u: string) => /^(?:[a-z][a-z0-9+.-]*:|\/\/|#)/i.test(u);
 
-/** Resolves a README-relative path against the repo. Images go to raw files, links to the GitHub file view. */
-export function resolveRepoUrl(u: string, owner: string, repo: string, branch: string, kind: 'image' | 'link'): string {
+/**
+ * Resolves a README-relative path against the repo. Images go to raw files, links to the GitHub file view,
+ * except paths listed in `files`, which point at a copy hosted on this site (see src/config/github.ts).
+ */
+export function resolveRepoUrl(u: string, owner: string, repo: string, branch: string, kind: 'image' | 'link', files: Record<string, string> = {}): string {
   if (isAbsolute(u)) return u;
   const path = u.replace(/^\.\//, '').replace(/^\//, '');
+  if (Object.hasOwn(files, path)) return files[path];
   return kind === 'image'
     ? `https://raw.githubusercontent.com/${owner}/${repo}/${branch}/${path}`
     : `https://github.com/${owner}/${repo}/blob/${branch}/${path}`;
@@ -87,7 +91,7 @@ export function resolveRepoUrl(u: string, owner: string, repo: string, branch: s
  * Makes a README safe to render on this site: strips scripts, iframes, styles and inline
  * event handlers, and rewrites relative image and link URLs to point at the repo.
  */
-export function prepareReadme(md: string, owner: string, repo: string, branch: string): string {
+export function prepareReadme(md: string, owner: string, repo: string, branch: string, files: Record<string, string> = {}): string {
   const strip = (s: string) =>
     s
       .replace(/<(script|iframe|object|embed|style)\b[\s\S]*?<\/\1\s*>/gi, '')
@@ -99,14 +103,14 @@ export function prepareReadme(md: string, owner: string, repo: string, branch: s
   for (let prev = ''; prev !== out; ) { prev = out; out = strip(out); }
   // Markdown images, then links (not preceded by "!")
   out = out.replace(/!\[([^\]]*)\]\(\s*([^)\s]+)([^)]*)\)/g, (_m, alt, url, rest) =>
-    `![${alt}](${resolveRepoUrl(url, owner, repo, branch, 'image')}${rest})`);
+    `![${alt}](${resolveRepoUrl(url, owner, repo, branch, 'image', files)}${rest})`);
   out = out.replace(/(^|[^!])\[([^\]]*)\]\(\s*([^)\s]+)([^)]*)\)/g, (_m, pre, text, url, rest) =>
-    `${pre}[${text}](${resolveRepoUrl(url, owner, repo, branch, 'link')}${rest})`);
+    `${pre}[${text}](${resolveRepoUrl(url, owner, repo, branch, 'link', files)}${rest})`);
   // HTML <img src> and <a href>
   out = out.replace(/(<img\b[^>]*\bsrc\s*=\s*)(["'])([^"']+)\2/gi, (_m, pre, q, url) =>
-    `${pre}${q}${resolveRepoUrl(url, owner, repo, branch, 'image')}${q}`);
+    `${pre}${q}${resolveRepoUrl(url, owner, repo, branch, 'image', files)}${q}`);
   out = out.replace(/(<a\b[^>]*\bhref\s*=\s*)(["'])([^"']+)\2/gi, (_m, pre, q, url) =>
-    `${pre}${q}${resolveRepoUrl(url, owner, repo, branch, 'link')}${q}`);
+    `${pre}${q}${resolveRepoUrl(url, owner, repo, branch, 'link', files)}${q}`);
   return out;
 }
 
@@ -129,4 +133,12 @@ export function timeAgo(iso: string, now = Date.now()): string {
     if (n >= 1) return `${n} ${name}${n > 1 ? 's' : ''} ago`;
   }
   return 'just now';
+}
+
+/**
+ * README tables scroll sideways on narrow screens (prose.css), so each gets tabindex="0" to let
+ * keyboard users focus and scroll it (WCAG 2.1.1, axe scrollable-region-focusable).
+ */
+export function focusableTables(html: string): string {
+  return html.replace(/<table\b(?![^>]*\btabindex=)/gi, '<table tabindex="0"');
 }

@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { selectRepos, prepareReadme, firstImage, resolveRepoUrl, timeAgo } from '../../src/lib/github.ts';
+import { selectRepos, prepareReadme, firstImage, resolveRepoUrl, timeAgo, focusableTables } from '../../src/lib/github.ts';
 
 const r = (name, o = {}) => ({
   name, description: null, html_url: `https://github.com/u/${name}`, homepage: null, language: 'Python',
@@ -72,4 +72,18 @@ test('timeAgo', () => {
 test('README: nested tags cannot reassemble a script', () => {
   const out = prepareReadme('<scr<script>x</script>ipt>alert(1)</script>', 'u', 'r', 'main');
   assert.doesNotMatch(out, /<\/?script/i);
+});
+
+test('README links to files hosted on this site go to the local copy, others still go to GitHub', () => {
+  const files = { 'docs/demo/index.html': '/oss/repo/demo.html' };
+  const out = prepareReadme('[Replay](docs/demo/index.html) and [report](./docs/report.md) and <a href="./docs/demo/index.html">x</a>', 'u', 'repo', 'main', files);
+  assert.match(out, /\[Replay\]\(\/oss\/repo\/demo\.html\)/);
+  assert.match(out, /<a href="\/oss\/repo\/demo\.html">/);
+  assert.match(out, /\[report\]\(https:\/\/github\.com\/u\/repo\/blob\/main\/docs\/report\.md\)/);
+});
+
+test('rendered README tables get tabindex so their sideways scroll is keyboard-reachable', () => {
+  assert.equal(focusableTables('<p>x</p><table>\n<thead>'), '<p>x</p><table tabindex="0">\n<thead>');
+  assert.equal(focusableTables('<table class="a">'), '<table tabindex="0" class="a">');
+  assert.equal(focusableTables('<table tabindex="0">'), '<table tabindex="0">');
 });
