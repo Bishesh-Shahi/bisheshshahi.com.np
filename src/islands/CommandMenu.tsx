@@ -12,11 +12,9 @@ function loadPagefind(): Promise<Pagefind | null> {
   const url = '/pagefind/pagefind.js';
   return (pagefind ??= (import(/* @vite-ignore */ url) as Promise<Pagefind>).catch(() => null));
 }
-const stripTags = (html: string) => {
-  const d = document.createElement('div');
-  d.innerHTML = html;
-  return (d.textContent ?? '').replace(/\s+/g, ' ').trim();
-};
+/** DOMParser builds an inert document: no scripts run and no images load, unlike innerHTML on a live element. */
+const stripTags = (html: string) =>
+  (new DOMParser().parseFromString(html, 'text/html').body.textContent ?? '').replace(/\s+/g, ' ').trim();
 /** "/blog/x/index.html" or "/blog/x/" → "/blog/x" */
 const cleanUrl = (u: string) => u.replace(/\/index\.html$|\.html$/, '').replace(/\/$/, '') || '/';
 

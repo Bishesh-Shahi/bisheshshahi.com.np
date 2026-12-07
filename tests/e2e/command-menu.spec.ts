@@ -52,3 +52,29 @@ test('shortcut does not fire while typing in another field', async ({ page }) =>
   await page.keyboard.press('Control+k');
   await expect(page.locator('dialog.cmdk')).not.toHaveAttribute('open', '');
 });
+
+test('search excerpts are shown as text and never run markup', async ({ page }) => {
+  // Stand in for Pagefind with a result whose excerpt carries hostile HTML
+  await page.route('**/pagefind/pagefind.js', (route) =>
+    route.fulfill({
+      contentType: 'text/javascript',
+      body: `export async function search() {
+        return { results: [{ data: async () => ({
+          url: '/blog/x/',
+          meta: { title: 'Hostile excerpt' },
+          excerpt: 'Safe <mark>words</mark><img src="data:," onerror="window.__pwned = 1">',
+        }) }] };
+      }`,
+    }),
+  );
+  await page.reload();
+  await page.waitForFunction(() => {
+    const island = document.querySelector('dialog.cmdk')?.closest('astro-island');
+    return !!island && !island.hasAttribute('ssr');
+  });
+  await page.keyboard.press('Control+k');
+  await page.getByRole('combobox').fill('hostile');
+  await expect(page.getByRole('option', { name: /Hostile excerpt/ })).toContainText('Safe words');
+  await page.waitForTimeout(300); // give a stray image error handler time to fire
+  expect(await page.evaluate(() => (window as unknown as { __pwned?: number }).__pwned)).toBeUndefined();
+});
