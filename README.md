@@ -102,6 +102,7 @@ All frontmatter fields:
 | `cover` | no | Path to an image next to the post, e.g. `./images/cover.png`. Also set `coverAlt` |
 | `draft` | no | `true` keeps it out of production builds, feeds, search and the sitemap |
 | `canonicalUrl` | no | For a cross-post: the original URL (Medium, LinkedIn). Search engines credit that page |
+| `externalUrl` | no | Link-only entry for a post that lives elsewhere (Medium). The list links straight to it, no page is built here, and the file needs no body |
 
 A typo in frontmatter stops the build with a message naming the field.
 
@@ -191,7 +192,7 @@ station in Blender, the simulation picks up the new positions from `refinery.jso
 
 ## What's left
 
-- **Medium import**: not built. It needs your Medium username; `site.medium.username` is reserved for it.
+- **Medium posts**: a scheduled Claude task (Tue and Thu, 10:00 Central, runs on your PC while the Claude app is open) checks your Medium feed and adds new posts as link-only entries: `src/content/blog/medium-<slug>.md` with `title`, `description`, `date` and `externalUrl`. You can add one by hand the same way.
 - **Pin repos**: `pinned` in `src/config/github.ts` is empty, so Open source shows a placeholder.
 - **Blog**: the two posts are `draft: true` seeds written from your résumé topics. Rewrite them in your own words and experience, then publish.
 - **Comments** (optional): Giscus is built but off. Steps are in `src/config/blog.ts`.

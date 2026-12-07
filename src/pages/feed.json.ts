@@ -1,4 +1,4 @@
-import { getPosts, postUrl } from '../lib/posts';
+import { getPosts, postUrl, isLocal } from '../lib/posts';
 import { site } from '../config/site';
 
 /** JSON Feed 1.1 (https://jsonfeed.org/version/1.1) */
@@ -20,7 +20,7 @@ export async function GET() {
       title: p.data.title,
       summary: p.data.description,
       content_text: p.data.description,
-      image: abs(`/og/blog/${p.id}.png`),
+      ...(isLocal(p) ? { image: abs(`/og/blog/${p.id}.png`) } : {}),
       date_published: p.data.date.toISOString(),
       ...(p.data.updated ? { date_modified: p.data.updated.toISOString() } : {}),
       tags: p.data.tags,

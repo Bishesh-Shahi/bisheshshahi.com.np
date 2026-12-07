@@ -1,10 +1,10 @@
 import type { APIContext } from 'astro';
 import { renderOg } from '../../../lib/og';
-import { getPosts, type Post } from '../../../lib/posts';
+import { getPosts, isLocal, type Post } from '../../../lib/posts';
 import { formatPostDate, readingMinutes } from '../../../lib/blog-utils';
 
 export async function getStaticPaths() {
-  return (await getPosts()).map((post) => ({ params: { slug: post.id }, props: { post } }));
+  return (await getPosts()).filter(isLocal).map((post) => ({ params: { slug: post.id }, props: { post } }));
 }
 
 export async function GET({ props }: APIContext<{ post: Post }>) {

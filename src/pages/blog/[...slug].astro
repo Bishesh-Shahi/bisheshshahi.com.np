@@ -7,14 +7,14 @@ import Callout from '../../components/blog/Callout.astro';
 import Toc from '../../components/blog/Toc.astro';
 import PostList from '../../components/blog/PostList.astro';
 import Comments from '../../components/blog/Comments.astro';
-import { getPosts, postUrl, type Post } from '../../lib/posts';
+import { getPosts, postUrl, isLocal, type Post } from '../../lib/posts';
 import { formatPostDate, neighbours, readingMinutes, relatedPosts, slugify } from '../../lib/blog-utils';
 import { site } from '../../config/site';
 import '../../styles/prose.css';
 
 export async function getStaticPaths() {
   const posts = await getPosts();
-  return posts.map((post) => ({ params: { slug: post.id }, props: { post, all: posts } }));
+  return posts.filter(isLocal).map((post) => ({ params: { slug: post.id }, props: { post, all: posts } }));
 }
 
 interface Props {

@@ -98,6 +98,8 @@ const blog = defineCollection({
       draft: z.boolean().default(false),
       /** Set when the post first appeared elsewhere (Medium, LinkedIn): search engines credit that URL */
       canonicalUrl: z.string().url().optional(),
+      /** Link-only entry: the post lives elsewhere (Medium). The list links straight to it and no page is built here */
+      externalUrl: z.string().url().optional(),
     }),
 });
 

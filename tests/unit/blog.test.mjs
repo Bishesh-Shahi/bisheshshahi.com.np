@@ -49,3 +49,12 @@ test('dates are formatted in UTC', () => {
   assert.equal(formatPostDate(new Date('2026-12-02')), '2 Dec 2026');
   assert.equal(formatShortDate(new Date('2026-01-01T00:00:00Z')), 'Jan 1');
 });
+
+test('a post links to its own page unless it lives elsewhere', async () => {
+  const { entryUrl } = await import('../../src/lib/blog-utils.ts');
+  assert.equal(entryUrl({ id: 'my-post', data: {} }), '/blog/my-post');
+  assert.equal(
+    entryUrl({ id: 'medium-x', data: { externalUrl: 'https://medium.com/@bisheshshahi921/x-123' } }),
+    'https://medium.com/@bisheshshahi921/x-123',
+  );
+});

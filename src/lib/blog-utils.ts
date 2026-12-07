@@ -2,7 +2,7 @@
 
 export interface PostLike {
   id: string;
-  data: { title: string; date: Date; tags: string[]; series?: string; draft: boolean };
+  data: { title: string; date: Date; tags: string[]; series?: string; draft: boolean; externalUrl?: string };
   body?: string;
 }
 
@@ -84,4 +84,9 @@ export function formatPostDate(d: Date): string {
 /** "Dec 5" for the dense archive (the year is the group heading). */
 export function formatShortDate(d: Date): string {
   return `${MONTHS[d.getUTCMonth()]} ${d.getUTCDate()}`;
+}
+
+/** Where a list entry points: its own page, or the original for a link-only entry (e.g. a Medium post). */
+export function entryUrl(post: { id: string; data: { externalUrl?: string } }): string {
+  return post.data.externalUrl ?? `/blog/${post.id}`;
 }
