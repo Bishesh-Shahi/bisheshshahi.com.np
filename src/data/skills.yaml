@@ -3,29 +3,29 @@
 - id: languages
   group: Languages
   items: [Python, SQL, PySpark, Scala]
-  usedFor: Streaming pipelines in PySpark and Scala at Travelers; reconciliation checks in Python and SQL at Bank OZK.
+  usedFor: Streaming pipelines in PySpark and Scala at an insurance carrier; reconciliation checks in Python and SQL at a regional bank.
 
 - id: lakehouse
   group: Lakehouse & streaming
   items: [Apache Spark, Structured Streaming, Databricks, Delta Live Tables, Auto Loader, Unity Catalog, Databricks SQL, Delta Lake, Apache Iceberg, Kafka (MSK), Kinesis]
-  usedFor: The Innovaccer claims lakehouse (15+ DLT pipelines, ~5M records/day) and ~2M events/day under 5 minutes at Travelers.
+  usedFor: The healthcare claims lakehouse (15+ DLT pipelines, ~5M records/day) and ~2M events/day under 5 minutes at an insurance carrier.
 
 - id: warehouses
   group: Warehouses & orchestration
   items: [Snowflake, Snowpark, SQL Server, dbt, Apache Airflow, Fivetran, AWS Step Functions, Azure Data Factory]
-  usedFor: 12+ sources and 60+ dbt models in Snowflake at Travelers; 50+ Airflow DAGs and Step Functions workflows.
+  usedFor: 12+ sources and 60+ dbt models in Snowflake at an insurance carrier; 50+ Airflow DAGs and Step Functions workflows.
 
 - id: ai-data
   group: AI / ML data
   items: [RAG data pipelines, Chunking & embeddings, Databricks Vector Search, pgvector, Feature Store, MLflow]
-  usedFor: The retrieval layer for an internal RAG assistant and 50+ point-in-time-correct features at Innovaccer.
+  usedFor: The retrieval layer for an internal RAG assistant and 50+ point-in-time-correct features at a healthcare data platform.
 
 - id: cloud
   group: Cloud & DevOps
   items: [AWS S3, Glue, EMR, Lambda, Azure, Terraform, Docker, Kubernetes, GitLab CI/CD, Pytest]
-  usedFor: Deployments cut from ~2 hours to ~20 minutes with containers, Terraform and GitLab CI/CD at Travelers.
+  usedFor: Deployments cut from ~2 hours to ~20 minutes with containers, Terraform and GitLab CI/CD at an insurance carrier.
 
 - id: governance
   group: Modeling & governance
   items: [Dimensional modeling, Medallion architecture, Data contracts, dbt tests, Great Expectations, Lineage, HIPAA / PHI masking, RBAC, AML/KYC controls]
-  usedFor: 300+ HIPAA-governed tables at Innovaccer; masking for 25+ AML/KYC datasets at Bank OZK.
+  usedFor: 300+ HIPAA-governed tables at a healthcare data platform; masking for 25+ AML/KYC datasets at a regional bank.
