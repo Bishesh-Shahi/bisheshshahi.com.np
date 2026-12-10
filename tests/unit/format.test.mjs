@@ -10,9 +10,9 @@ test('formatMonth / formatRange', () => {
 });
 
 test('commitHash is stable, 7 hex chars, and differs per id', () => {
-  assert.match(commitHash('innovaccer'), /^[0-9a-f]{7}$/);
-  assert.equal(commitHash('innovaccer'), commitHash('innovaccer'));
-  assert.notEqual(commitHash('innovaccer'), commitHash('travelers'));
+  assert.match(commitHash('healthcare-platform'), /^[0-9a-f]{7}$/);
+  assert.equal(commitHash('healthcare-platform'), commitHash('healthcare-platform'));
+  assert.notEqual(commitHash('healthcare-platform'), commitHash('insurance-carrier'));
 });
 
 test('inlineBold escapes HTML before bolding', () => {
