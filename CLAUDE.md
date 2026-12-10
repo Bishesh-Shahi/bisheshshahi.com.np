@@ -1,7 +1,7 @@
 You are redesigning my personal portfolio website. Take your time, plan before coding, and verify everything in a real browser before telling me it's done.
 
 ## Who I am
-Bishesh Shahi, Data Engineer (6 yrs) – lakehouse, streaming and AI-ready data platforms in healthcare, insurance and banking (Innovaccer, Travelers, Bank OZK, Cedar Gate). B.S. Computer Science, Winona State University. Fort Worth, TX.
+Bishesh Shahi, Data Engineer (6 yrs) – lakehouse, streaming and AI-ready data platforms in healthcare, insurance and banking. B.S. Computer Science, Winona State University. Fort Worth, TX.
 - Resume: ./assets/Bishesh_Shahi_Resume.pdf. Read it fully; it's the source of truth for every claim and number. Never invent metrics.
 - GitHub: Bishesh-Shahi · LinkedIn: linkedin.com/in/bisheshshahi
 - Google Scholar: https://scholar.google.com/citations?user=lRLBzpkAAAAJ
