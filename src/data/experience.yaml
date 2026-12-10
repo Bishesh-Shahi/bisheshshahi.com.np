@@ -3,9 +3,9 @@
 # `summary` is the one-line "commit message"; `stat` is the short tag on the right.
 # `bullets[].tech` become chips. Wrap words in **double asterisks** to bold them.
 
-- id: innovaccer
+- id: healthcare-platform
   kind: role
-  company: Innovaccer
+  company: Healthcare data platform
   role: Data Engineer
   location: San Francisco, CA (Remote)
   start: 2025-01
@@ -30,9 +30,9 @@
     - text: Mentor 3 junior engineers. I lead design and code reviews and wrote the team's Spark and SQL standards, which shortened new-source onboarding for 10+ ML-ready datasets.
       tech: [Mentoring, Spark, SQL]
 
-- id: travelers
+- id: insurance-carrier
   kind: role
-  company: Travelers
+  company: Insurance carrier
   role: Data Engineer
   location: Houston, TX (Remote)
   start: 2023-09
@@ -55,9 +55,9 @@
     - text: Cut deployment time from ~2 hours to ~20 minutes by containerizing jobs (**Docker, Kubernetes**) and automating releases with **Terraform, GitLab CI/CD and Pytest**.
       tech: [Docker, Kubernetes, Terraform, GitLab CI/CD]
 
-- id: bank-ozk
+- id: regional-bank
   kind: role
-  company: Bank OZK
+  company: Regional bank
   role: Data Engineer
   location: Little Rock, AR (Remote)
   start: 2022-02
@@ -78,9 +78,9 @@
     - text: Enabled secure data exchange between core banking systems and the cloud data platform by building and testing **REST APIs**.
       tech: [REST APIs]
 
-- id: cedar-gate
+- id: healthcare-analytics
   kind: role
-  company: Cedar Gate Technologies
+  company: Healthcare analytics company
   role: Data Engineer
   location: Kathmandu, Nepal (Remote)
   start: 2020-12

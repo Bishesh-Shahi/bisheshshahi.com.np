@@ -1,6 +1,6 @@
 ---
 title: Moving 30+ legacy ETL workflows to Spark with zero reporting outages
-company: Travelers
+company: Insurance carrier
 period: 2023 – 2024
 order: 3
 summary: A planned, sequenced migration of 30+ legacy ETL workflows to Apache Spark on AWS Glue and EMR, validated in parallel, with no reporting outages along the way.

@@ -1,6 +1,6 @@
 ---
 title: A retrieval layer for an internal RAG assistant, with PHI redaction
-company: Innovaccer
+company: Healthcare data platform
 period: 2025 – present
 order: 2
 summary: The data side of an internal LLM assistant. Payer policy and claims-rule documents are parsed, chunked, scrubbed of PHI and embedded into Databricks Vector Search, and kept fresh incrementally.

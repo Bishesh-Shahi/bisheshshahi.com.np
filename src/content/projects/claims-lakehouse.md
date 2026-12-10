@@ -1,6 +1,6 @@
 ---
 title: Claims lakehouse on Delta Live Tables
-company: Innovaccer
+company: Healthcare data platform
 period: 2025 – present
 order: 1
 summary: A governed Bronze → Silver → Gold lakehouse that turns ~5M claims records a day into the curated tables behind executive dashboards and regulatory reports.

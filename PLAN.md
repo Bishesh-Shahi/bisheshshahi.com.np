@@ -260,16 +260,16 @@ All from the resume. Mono numerals, tabular figures. The real number is in the D
 
 ### 8.3 Experience: `git log --graph`
 ```
-* 7f3c2a1 (HEAD -> innovaccer) Data Engineer · Jan 2025 – now · Remote
+* 7f3c2a1 (HEAD -> healthcare-platform) Data Engineer · Jan 2025 – now · Remote
 │   Claims lakehouse: Bronze→Silver→Gold on DLT, 15+ pipelines, ~5M rec/day
 │   [ + show 7 more changes ]                               +15 pipelines
 │
-* 3b91e04 (travelers) Data Engineer · Sep 2023 – Dec 2024
+* 3b91e04 (insurance-carrier) Data Engineer · Sep 2023 – Dec 2024
 │   Migrated 30+ legacy ETL workflows to Spark (Glue/EMR), ~40% faster
 │
-* e0a4d77 (bank-ozk) Data Engineer · Feb 2022 – Aug 2023
+* e0a4d77 (regional-bank) Data Engineer · Feb 2022 – Aug 2023
 │
-* 1c55f09 (cedar-gate) Data Engineer · Dec 2020 – Dec 2021
+* 1c55f09 (healthcare-analytics) Data Engineer · Dec 2020 – Dec 2021
 │
 * 0000001 (education) B.S. Computer Science · Winona State · Dec 2025
 ```
@@ -282,16 +282,16 @@ Each commit is a disclosure button (`aria-expanded`); the body shows every resum
 
 ### 8.5 Projects (the most important section)
 **A. Featured case studies.** Four, all from your resume, written as *problem → architecture → my role → result*:
-1. **Claims lakehouse on Delta Live Tables** (Innovaccer)
-2. **Retrieval layer for an internal RAG assistant, with PHI redaction** (Innovaccer)
-3. **Moving 30+ legacy ETL workflows to Spark with zero reporting outages** (Travelers)
-4. **Sub-5-minute event streaming on Kafka + Spark** (Travelers)
+1. **Claims lakehouse on Delta Live Tables** (healthcare)
+2. **Retrieval layer for an internal RAG assistant, with PHI redaction** (healthcare)
+3. **Moving 30+ legacy ETL workflows to Spark with zero reporting outages** (insurance)
+4. **Sub-5-minute event streaming on Kafka + Spark** (insurance)
 
 Each one has a detail page `/projects/[slug]` with an architecture diagram (an SVG I draw, using the tier colours), your role, and the results. Only resume facts; no confidential internals or employer-internal names. A card → page morph uses View Transitions.
 
 ```
 ┌─────────────────────────────┐ ┌─────────────────────────────┐
-│ CLAIMS LAKEHOUSE · Innovaccer│ │ RAG RETRIEVAL LAYER          │
+│ CLAIMS LAKEHOUSE · healthcare│ │ RAG RETRIEVAL LAYER          │
 │ [mini architecture sketch]   │ │ [mini architecture sketch]   │
 │ ~5M rec/day · 15+ pipelines  │ │ PHI redacted before embedding│
 │ Databricks · DLT · Unity Cat.│ │ Vector Search · MLflow       │

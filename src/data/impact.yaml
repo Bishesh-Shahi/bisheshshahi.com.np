@@ -12,24 +12,24 @@
   prefix: '~'
   suffix: 'M/day'
   label: claims records flowing through the lakehouse I designed
-  source: Innovaccer, "15+ pipelines (~5M records/day)"
+  source: Healthcare data platform, "15+ pipelines (~5M records/day)"
 
 - id: migration
   value: 40
   prefix: '~'
   suffix: '%'
   label: faster processing after moving 30+ legacy ETL workflows to Spark
-  source: Travelers, "cutting processing time ~40% with zero reporting outages"
+  source: Insurance carrier, "cutting processing time ~40% with zero reporting outages"
 
 - id: incidents
   value: 35
   prefix: '~'
   suffix: '%'
   label: fewer production incidents with 200+ automated data checks
-  source: Innovaccer, "Cut production incidents ~35%"
+  source: Healthcare data platform, "Cut production incidents ~35%"
 
 - id: hipaa
   value: 300
   suffix: '+'
   label: claims and provider tables kept HIPAA-compliant
-  source: Innovaccer, "Keep 300+ claims and provider tables HIPAA-compliant"
+  source: Healthcare data platform, "Keep 300+ claims and provider tables HIPAA-compliant"
