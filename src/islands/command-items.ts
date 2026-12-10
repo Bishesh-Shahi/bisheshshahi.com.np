@@ -20,7 +20,7 @@ const setTheme = (pref: 'light' | 'dark' | 'system') =>
 export function getStaticItems(): CommandItem[] {
   return [
     { id: 'home', label: 'Home', group: 'Sections', href: '/', keywords: ['top', 'start'] },
-    { id: 'work', label: 'Work experience', group: 'Sections', href: '/#work', keywords: ['experience', 'jobs', 'git log', 'innovaccer', 'travelers', 'bank ozk', 'cedar gate'] },
+    { id: 'work', label: 'Work experience', group: 'Sections', href: '/#work', keywords: ['experience', 'jobs', 'git log', 'healthcare-platform', 'insurance-carrier', 'regional bank', 'healthcare analytics'] },
     { id: 'projects', label: 'Projects', group: 'Sections', href: '/#projects', keywords: ['case studies', 'github', 'portfolio'] },
     { id: 'writing', label: 'Writing (blog)', group: 'Sections', href: '/blog', keywords: ['blog', 'posts', 'articles', 'medium'] },
     { id: 'research', label: 'Research', group: 'Sections', href: '/#research', keywords: ['publications', 'papers', 'scholar'] },
