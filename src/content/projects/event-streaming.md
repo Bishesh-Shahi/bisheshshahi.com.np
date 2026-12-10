@@ -1,6 +1,6 @@
 ---
 title: Customer and system events to analytics in under five minutes
-company: Travelers
+company: Insurance carrier
 period: 2023 – 2024
 order: 4
 summary: Kafka (Amazon MSK) and Spark Streaming pipelines in PySpark and Scala that deliver ~2M events a day to analytics in under five minutes.
