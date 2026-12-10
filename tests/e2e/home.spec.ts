@@ -4,7 +4,7 @@ test('git-log: newest role open by default, others expand with keyboard', async 
   await page.goto('/#work');
   const commits = page.locator('.gitlog > li details');
   await expect(commits.first()).toHaveAttribute('open', '');
-  await expect(commits.first()).toContainText('Innovaccer');
+  await expect(commits.first()).toContainText('Healthcare data platform');
   const second = commits.nth(1);
   await expect(second).not.toHaveAttribute('open', '');
   await second.locator('summary').focus();
@@ -16,7 +16,7 @@ test('git-log: newest role open by default, others expand with keyboard', async 
 test('experience is in resume order, newest first', async ({ page }) => {
   await page.goto('/');
   const companies = await page.locator('.gitlog .company').allTextContents();
-  expect(companies).toEqual(['Innovaccer', 'Travelers', 'Bank OZK', 'Cedar Gate Technologies', 'Winona State University']);
+  expect(companies).toEqual(['Healthcare data platform', 'Insurance carrier', 'Regional bank', 'Healthcare analytics company', 'Winona State University']);
 });
 
 test('impact numbers are readable without JS and with reduced motion', async ({ browser }) => {
